@@ -112,10 +112,6 @@ const UNDER=[
 function renderUnder(){
  const base=id=>id>10000?Math.floor(id/100):id;
  document.getElementById('underout').innerHTML=UNDER.map(([name,floor,team])=>`<div class="card"><h2>${name} ${floor} 层</h2><div class="grid">${team.map(([id,nm])=>{
-  const cand=myMons.filter(m=>m.id===id||base(m.id)===base(id)&&id<10000);
-  const best=cand.sort((a,b)=>(b.shiny-a.shiny)||(b.rank-a.rank))[0];
   const img=MONS.some(m=>m.id===id)?id:base(id);
-  const style=best?(best.shiny?'outline:2px solid #ffd778':'outline:2px solid #5a6285'):'opacity:.45';
-  const tag=best?`${best.shiny?'异色':'普通'} Lv.${best.level} R${best.rank}`:'还没有';
-  return `<span class="chip" style="${style}"><img loading="lazy" src="assets/shiny/${img}.png">${nm} <b>${tag}</b></span>`}).join('')}</div></div>`).join('');
+  return `<span class="chip"><img loading="lazy" src="assets/shiny/${img}.png">${nm}</span>`}).join('')}</div></div>`).join('');
 }
