@@ -2,6 +2,7 @@
 const MOODS=[['市场冷清',.6],['市场正常',1],['市场活跃',1.6],['市场火爆',2.5]];
 let mood=1;
 let wantId=555;
+let myBox=JSON.parse(localStorage.getItem('mybox')||'null')||[],boxSel=null;
 const tabs=document.getElementById('tabs');
 MOODS.forEach(([n],i)=>{const d=document.createElement('div');d.className='tab'+(i===mood?' on':'');d.textContent=n;d.onclick=()=>{mood=i;[...tabs.children].forEach((c,j)=>c.className='tab'+(j===i?' on':''));render();if(boxSel)renderBox()};tabs.appendChild(d)});
 function chance(g,w){
@@ -24,11 +25,11 @@ function chance(g,w){
 }
 function render(){
  const w=MONS.find(m=>m.id===wantId);
- const rows=MONS.filter(m=>!m.leg&&m.tier===w.tier&&m.id!==w.id).map(g=>[chance(g,w),g]).sort((a,b)=>b[0]-a[0]);
+ const rows=MONS.filter(m=>!m.leg&&m.tier===w.tier&&m.id!==w.id).map(g=>[chance(g,w),g]).sort((a,b)=>(myBox.includes(b[1].id)-myBox.includes(a[1].id))||b[0]-a[0]);
  const bands=[['必成 100%',p=>p>=.999],['50%–99%',p=>p>=.5&&p<.999],['30%–50%',p=>p>=.3&&p<.5],['10%–30%',p=>p>=.1&&p<.3],['10% 以下',p=>p<.1]];
  document.getElementById('out').innerHTML=bands.map(([title,f])=>{
   const list=rows.filter(([p])=>f(p));
-  return `<div class="card"><h2>${title}（${list.length} 只）</h2><div class="grid">${list.map(([p,g])=>`<span class="chip"><img loading="lazy" src="assets/shiny/${g.id}.png">#${g.id} ${g.name} <b>${(p*100).toFixed(1)}%</b></span>`).join('')||'<span class="note">无</span>'}</div></div>`}).join('');
+  return `<div class="card"><h2>${title}（${list.length} 只）</h2><div class="grid">${list.map(([p,g])=>`<span class="chip" style="${myBox.includes(g.id)?'outline:2px solid #ffd778':''}"><img loading="lazy" src="assets/shiny/${g.id}.png">#${g.id} ${g.name} <b>${(p*100).toFixed(1)}%</b>${myBox.includes(g.id)?' <b>我有</b>':''}</span>`).join('')||'<span class="note">无</span>'}</div></div>`}).join('');
 }
 const search=document.getElementById('search'),suggest=document.getElementById('suggest');
 let sugList=[],sugIdx=-1;
@@ -50,7 +51,6 @@ search.onkeydown=e=>{
 search.onblur=()=>setTimeout(()=>suggest.style.display='none',150);
 render();
 
-let myBox=JSON.parse(localStorage.getItem('mybox')||'null')||[],boxSel=null;
 let myDex=new Set(JSON.parse(localStorage.getItem('mydex')||'null')||[]);
 let myMons=JSON.parse(localStorage.getItem('mymons')||'null')||[];
 function renderBox(){
@@ -86,7 +86,7 @@ function importBoxFile(f){
   const megaBase={74451:248,72481:445};
   const ids=[...new Set(d.mons.filter(m=>m.shiny).map(m=>megaBase[m.id]||m.id))].filter(id=>MONS.some(m=>m.id===id));
   if(!ids.length){alert('文件里没找到异色，确认是 BOX 导出文件');return}
-  myBox=ids.sort((a,b)=>a-b);boxSel=null;localStorage.setItem('mybox',JSON.stringify(myBox));myMons=d.mons.map(m=>({id:m.id,level:m.level,rank:m.rank,shiny:m.shiny}));localStorage.setItem('mymons',JSON.stringify(myMons));if(Array.isArray(d.shinyDex)){myDex=new Set(d.shinyDex);localStorage.setItem('mydex',JSON.stringify(d.shinyDex))}noteBox();renderBox();
+  myBox=ids.sort((a,b)=>a-b);boxSel=null;localStorage.setItem('mybox',JSON.stringify(myBox));myMons=d.mons.map(m=>({id:m.id,level:m.level,rank:m.rank,shiny:m.shiny}));localStorage.setItem('mymons',JSON.stringify(myMons));if(Array.isArray(d.shinyDex)){myDex=new Set(d.shinyDex);localStorage.setItem('mydex',JSON.stringify(d.shinyDex))}noteBox();renderBox();render();
  }catch(err){alert('文件解析失败，确认是 BOX 导出的 JSON')}});
 }
 importbox.onclick=()=>boxfile.click();
