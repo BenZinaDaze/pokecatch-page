@@ -1,9 +1,7 @@
 
 const MOODS=[['市场冷清',.6],['市场正常',1],['市场活跃',1.6],['市场火爆',2.5]];
 let mood=1;
-const want=document.getElementById('want');
-for(const m of MONS.filter(m=>!m.leg)) want.innerHTML+=`<option value="${m.id}">#${m.id} ${m.name}（${['常见','少见','稀有'][m.tier]}）</option>`;
-want.value=555;
+let wantId=555;
 const tabs=document.getElementById('tabs');
 MOODS.forEach(([n],i)=>{const d=document.createElement('div');d.className='tab'+(i===mood?' on':'');d.textContent=n;d.onclick=()=>{mood=i;[...tabs.children].forEach((c,j)=>c.className='tab'+(j===i?' on':''));render()};tabs.appendChild(d)});
 function chance(g,w){
@@ -25,17 +23,16 @@ function chance(g,w){
  return sum/(2*J);
 }
 function render(){
- const w=MONS.find(m=>m.id==want.value);
+ const w=MONS.find(m=>m.id===wantId);
  const rows=MONS.filter(m=>!m.leg&&m.tier===w.tier&&m.id!==w.id).map(g=>[chance(g,w),g]).sort((a,b)=>b[0]-a[0]);
  const bands=[['必成 100%',p=>p>=.999],['50%–99%',p=>p>=.5&&p<.999],['30%–50%',p=>p>=.3&&p<.5],['10%–30%',p=>p>=.1&&p<.3],['10% 以下',p=>p<.1]];
  document.getElementById('out').innerHTML=bands.map(([title,f])=>{
   const list=rows.filter(([p])=>f(p));
   return `<div class="card"><h2>${title}（${list.length} 只）</h2><div class="grid">${list.map(([p,g])=>`<span class="chip"><img loading="lazy" src="assets/shiny/${g.id}.png">#${g.id} ${g.name} <b>${(p*100).toFixed(1)}%</b></span>`).join('')||'<span class="note">无</span>'}</div></div>`}).join('');
 }
-want.onchange=render;
 const search=document.getElementById('search'),suggest=document.getElementById('suggest');
 let sugList=[],sugIdx=-1;
-function pick(m){want.value=m.id;search.value=m.name;suggest.style.display='none';render()}
+function pick(m){wantId=m.id;search.value=m.name;suggest.style.display='none';render()}
 search.oninput=()=>{
  const q=search.value.trim();
  sugList=q?MONS.filter(m=>!m.leg&&(m.name.includes(q)||String(m.id).startsWith(q))).slice(0,30):[];
