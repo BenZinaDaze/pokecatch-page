@@ -30,7 +30,7 @@ function render(){
  const bands=[['必成 100%',p=>p>=.999],['50%–99%',p=>p>=.5&&p<.999],['30%–50%',p=>p>=.3&&p<.5],['10%–30%',p=>p>=.1&&p<.3],['10% 以下',p=>p<.1]];
  document.getElementById('out').innerHTML=bands.map(([title,f])=>{
   const list=rows.filter(([p])=>f(p));
-  return `<div class="card"><h2>${title}（${list.length} 只）</h2><div class="grid">${list.map(([p,g])=>`<span class="chip"><img loading="lazy" src="https://pokecatch-online.app/assets/pokemon/shiny/${g.id}.png" onerror="this.src='https://pokecatch-online.app/assets/pokemon/${g.id}.png'">#${g.id} ${g.name} <b>${(p*100).toFixed(1)}%</b></span>`).join('')||'<span class="note">无</span>'}</div></div>`}).join('');
+  return `<div class="card"><h2>${title}（${list.length} 只）</h2><div class="grid">${list.map(([p,g])=>`<span class="chip"><img loading="lazy" src="assets/shiny/${g.id}.png">#${g.id} ${g.name} <b>${(p*100).toFixed(1)}%</b></span>`).join('')||'<span class="note">无</span>'}</div></div>`}).join('');
 }
 want.onchange=render;
 document.getElementById('search').oninput=e=>{
