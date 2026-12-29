@@ -113,5 +113,5 @@ function renderUnder(){
  const base=id=>id>10000?Math.floor(id/100):id;
  document.getElementById('underout').innerHTML=UNDER.map(([name,floor,team])=>`<div class="card"><h2>${name} ${floor} 层</h2><div class="grid">${team.map(([id,nm])=>{
   const img=MONS.some(m=>m.id===id)?id:base(id);
-  return `<span class="chip"><img loading="lazy" src="assets/shiny/${img}.png">${nm}</span>`}).join('')}</div></div>`).join('');
+  return `<span class="chip"><span class="imgwrap"><img loading="lazy" src="assets/shiny/${img}.png"><span class="shinybadge">✦</span></span>${nm}</span>`}).join('')}</div></div>`).join('');
 }

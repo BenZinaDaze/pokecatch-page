@@ -22,3 +22,6 @@ select{font-size:16px;padding:9px;border-radius:8px;background:#232842;color:#ff
 .importbox:hover,.importbox.over{border-color:#ffd778;color:#e8ebf5}
 
 .bmbtn{display:inline-block;background:#ffd778;color:#161926;font-weight:700;padding:6px 14px;border-radius:8px;text-decoration:none;cursor:grab}
+
+.imgwrap{position:relative;display:inline-flex}
+.shinybadge{position:absolute;top:-4px;right:-6px;color:#ffd778;font-size:13px;text-shadow:0 0 3px #000}
