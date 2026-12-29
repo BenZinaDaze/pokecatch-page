@@ -3,7 +3,7 @@ const MOODS=[['市场冷清',.6],['市场正常',1],['市场活跃',1.6],['市�
 let mood=1;
 let wantId=555;
 const tabs=document.getElementById('tabs');
-MOODS.forEach(([n],i)=>{const d=document.createElement('div');d.className='tab'+(i===mood?' on':'');d.textContent=n;d.onclick=()=>{mood=i;[...tabs.children].forEach((c,j)=>c.className='tab'+(j===i?' on':''));render()};tabs.appendChild(d)});
+MOODS.forEach(([n],i)=>{const d=document.createElement('div');d.className='tab'+(i===mood?' on':'');d.textContent=n;d.onclick=()=>{mood=i;[...tabs.children].forEach((c,j)=>c.className='tab'+(j===i?' on':''));render();if(boxSel)renderBox()};tabs.appendChild(d)});
 function chance(g,w){
  const worth=g.ct/w.ct, n=[.45,.8,2.5].filter(x=>worth>=x).length;
  if(n===3)return 1; if(n===0)return 0;
@@ -49,3 +49,27 @@ search.onkeydown=e=>{
 };
 search.onblur=()=>setTimeout(()=>suggest.style.display='none',150);
 render();
+
+let myBox=[...MYBOX],boxSel=null;
+function renderBox(){
+ document.getElementById('mygrid').innerHTML=myBox.map(id=>{const m=MONS.find(x=>x.id===id);return m?`<span class="chip" data-id="${id}" style="cursor:pointer;${boxSel===id?'outline:2px solid #ffd778':''}"><img src="assets/shiny/${id}.png">#${id} ${m.name}</span>`:''}).join('');
+ [...document.getElementById('mygrid').children].forEach(el=>el.onclick=()=>{boxSel=+el.dataset.id;renderBox()});
+ const out=document.getElementById('boxout');
+ if(!boxSel){out.innerHTML='';return}
+ const g=MONS.find(m=>m.id===boxSel);
+ const rows=MONS.filter(m=>!m.leg&&m.tier===g.tier&&m.id!==g.id&&!myBox.includes(m.id)).map(w=>[chance(g,w),w]).sort((a,b)=>b[0]-a[0]);
+ const bands=[['必成 100%',p=>p>=.999],['50%–99%',p=>p>=.5&&p<.999],['30%–50%',p=>p>=.3&&p<.5],['10%–30%',p=>p>=.1&&p<.3],['10% 以下',p=>p<.1]];
+ out.innerHTML=`<h2 style="margin-top:18px">用异色${g.name}能换到（已排除你已有的）</h2>`+bands.map(([title,f])=>{
+  const list=rows.filter(([p])=>f(p));
+  return `<div class="card"><h2>${title}（${list.length} 只）</h2><div class="grid">${list.map(([p,w])=>`<span class="chip"><img loading="lazy" src="assets/shiny/${w.id}.png">#${w.id} ${w.name} <b>${(p*100).toFixed(1)}%</b></span>`).join('')||'<span class="note">无</span>'}</div></div>`}).join('');
+}
+document.querySelectorAll('.tooltab').forEach(t=>t.onclick=()=>{
+ document.querySelectorAll('.tooltab').forEach(x=>x.classList.toggle('on',x===t));
+ document.getElementById('tool-trade').style.display=t.dataset.tool==='trade'?'':'none';
+ document.getElementById('tool-box').style.display=t.dataset.tool==='box'?'':'none';
+ if(t.dataset.tool==='box')renderBox();
+});
+document.getElementById('boxfile').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ f.text().then(txt=>{try{const d=JSON.parse(txt);const ids=[...new Set(d.mons.filter(m=>m.shiny).map(m=>m.id>10000&&m.id<70000?m.id:Math.floor((m.id-70000)/10)||m.id))].filter(id=>MONS.some(m=>m.id===id));if(ids.length){myBox=ids.sort((a,b)=>a-b);boxSel=null;renderBox()}}catch(err){alert('文件解析失败')}});
+};

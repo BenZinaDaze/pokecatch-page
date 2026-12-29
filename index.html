@@ -1,9 +1,11 @@
 <!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PokeCatch 工具</title><link rel="stylesheet" href="style.css?v=4"></head><body>
+<title>PokeCatch 工具</title><link rel="stylesheet" href="style.css?v=5"></head><body>
 <h1>PokeCatch 工具</h1>
-<div class="tooltabs"><div class="tooltab on">异色交换成功率</div></div>
-<label>想要：<span class="searchbox"><input id="search" placeholder="搜索名字或编号" autocomplete="off"><div id="suggest"></div></span></label>
+<div class="tooltabs"><div class="tooltab on" data-tool="trade">异色交换成功率</div><div class="tooltab" data-tool="box">我的 BOX 异色能换什么</div></div>
+<div id="tool-trade"><label>想要：<span class="searchbox"><input id="search" placeholder="搜索名字或编号" autocomplete="off"><div id="suggest"></div></span></label>
 <div class="tabs" id="tabs"></div>
-<div id="out"></div>
-<script src="data.js?v=4"></script>
-<script src="app.js?v=4"></script></body></html>
+<div id="out"></div></div>
+<div id="tool-box" style="display:none"><div class="note" style="margin:10px 0">点一只你有的异色，看它能换到哪些其他异色（同稀有度，按当前市场行情）。也可以导入最新 BOX 导出文件更新名单：<input type="file" id="boxfile" accept=".json"></div><div id="mygrid" class="grid"></div><div id="boxout"></div></div>
+<script src="data.js?v=5"></script>
+<script src="mybox.js?v=5"></script>
+<script src="app.js?v=5"></script></body></html>
