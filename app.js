@@ -1,5 +1,5 @@
 
-const MOODS=[['市场冷清',.6],['市场正常',1],['市场活跃',1.6],['市场火爆',2.5]];
+const MOODS=[['市场冷清',.6],['市场平稳',1],['市场活跃',1.6],['市场火爆',2.5]];
 let mood=1;
 let wantId=555;
 let myBox=JSON.parse(localStorage.getItem('mybox')||'null')||[],boxSel=null;
