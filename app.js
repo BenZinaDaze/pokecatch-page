@@ -73,6 +73,7 @@ document.querySelectorAll('.tooltab').forEach(t=>t.onclick=()=>{
  document.getElementById('tool-trade').style.display=t.dataset.tool==='trade'?'':'none';
  document.getElementById('tool-box').style.display=t.dataset.tool==='box'?'':'none';
  document.getElementById('tool-under').style.display=t.dataset.tool==='under'?'':'none';
+ document.getElementById('tabs').style.display=t.dataset.tool==='under'?'none':'flex';
  if(t.dataset.tool==='under')renderUnder();
  if(t.dataset.tool==='box')renderBox();
 });
@@ -111,7 +112,7 @@ const UNDER=[
 ];
 function renderUnder(){
  const base=id=>id>10000?Math.floor(id/100):id;
- document.getElementById('underout').innerHTML=UNDER.map(([name,floor,team])=>`<div class="card"><h2>${name} ${floor} 层</h2><div class="grid">${team.map(([id,nm])=>{
+ document.getElementById('underout').innerHTML=UNDER.map(([name,floor,team])=>`<div class="urow"><span class="uname">${name}</span><span class="ufloor">${floor} 层</span><span class="uteam">${team.map(([id,nm])=>{
   const img=MONS.some(m=>m.id===id)?id:base(id);
-  return `<span class="chip"><span class="imgwrap"><img loading="lazy" src="assets/shiny/${img}.png"><span class="shinybadge">✦</span></span>${nm}</span>`}).join('')}</div></div>`).join('');
+  return `<span class="chip"><span class="imgwrap"><img loading="lazy" src="assets/shiny/${img}.png"><span class="shinybadge">✦</span></span>${nm}</span>`}).join('')}</span></div>`).join('');
 }
