@@ -50,7 +50,7 @@ search.onkeydown=e=>{
 search.onblur=()=>setTimeout(()=>suggest.style.display='none',150);
 render();
 
-let myBox=[...MYBOX],boxSel=null;
+let myBox=JSON.parse(localStorage.getItem('mybox')||'null')||[...MYBOX],boxSel=null;
 function renderBox(){
  document.getElementById('mygrid').innerHTML=myBox.map(id=>{const m=MONS.find(x=>x.id===id);return m?`<span class="chip" data-id="${id}" style="cursor:pointer;${boxSel===id?'outline:2px solid #ffd778':''}"><img src="assets/shiny/${id}.png">#${id} ${m.name}</span>`:''}).join('');
  [...document.getElementById('mygrid').children].forEach(el=>el.onclick=()=>{boxSel=+el.dataset.id;renderBox()});
@@ -69,7 +69,21 @@ document.querySelectorAll('.tooltab').forEach(t=>t.onclick=()=>{
  document.getElementById('tool-box').style.display=t.dataset.tool==='box'?'':'none';
  if(t.dataset.tool==='box')renderBox();
 });
-document.getElementById('boxfile').onchange=e=>{
- const f=e.target.files[0];if(!f)return;
- f.text().then(txt=>{try{const d=JSON.parse(txt);const ids=[...new Set(d.mons.filter(m=>m.shiny).map(m=>m.id>10000&&m.id<70000?m.id:Math.floor((m.id-70000)/10)||m.id))].filter(id=>MONS.some(m=>m.id===id));if(ids.length){myBox=ids.sort((a,b)=>a-b);boxSel=null;renderBox()}}catch(err){alert('文件解析失败')}});
-};
+const importbox=document.getElementById('importbox'),boxfile=document.getElementById('boxfile');
+function noteBox(){document.getElementById('boxnote').textContent=myBox.length?`已导入 ${myBox.length} 只异色，点一只看它能换到哪些其他异色（同稀有度，按当前市场行情，已排除你已有的）。名单保存在本浏览器，下次打开还在。`:'还没有导入 BOX，先导入导出文件。'}
+function importBoxFile(f){
+ if(!f)return;
+ f.text().then(txt=>{try{
+  const d=JSON.parse(txt);
+  const megaBase={74451:248,72481:445};
+  const ids=[...new Set(d.mons.filter(m=>m.shiny).map(m=>megaBase[m.id]||m.id))].filter(id=>MONS.some(m=>m.id===id));
+  if(!ids.length){alert('文件里没找到异色，确认是 BOX 导出文件');return}
+  myBox=ids.sort((a,b)=>a-b);boxSel=null;localStorage.setItem('mybox',JSON.stringify(myBox));noteBox();renderBox();
+ }catch(err){alert('文件解析失败，确认是 BOX 导出的 JSON')}});
+}
+importbox.onclick=()=>boxfile.click();
+boxfile.onchange=e=>importBoxFile(e.target.files[0]);
+importbox.ondragover=e=>{e.preventDefault();importbox.classList.add('over')};
+importbox.ondragleave=()=>importbox.classList.remove('over');
+importbox.ondrop=e=>{e.preventDefault();importbox.classList.remove('over');importBoxFile(e.dataTransfer.files[0])};
+noteBox();
