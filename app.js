@@ -33,13 +33,22 @@ function render(){
   return `<div class="card"><h2>${title}（${list.length} 只）</h2><div class="grid">${list.map(([p,g])=>`<span class="chip"><img loading="lazy" src="assets/shiny/${g.id}.png">#${g.id} ${g.name} <b>${(p*100).toFixed(1)}%</b></span>`).join('')||'<span class="note">无</span>'}</div></div>`}).join('');
 }
 want.onchange=render;
-document.getElementById('search').oninput=e=>{
- const q=e.target.value.trim();
- const cur=want.value;
- want.innerHTML='';
- for(const m of MONS.filter(m=>!m.leg&&(!q||m.name.includes(q)||String(m.id)===q)))
-  want.innerHTML+=`<option value="${m.id}">#${m.id} ${m.name}（${['常见','少见','稀有'][m.tier]}）</option>`;
- if([...want.options].some(o=>o.value===cur))want.value=cur;
- if(want.value)render();
+const search=document.getElementById('search'),suggest=document.getElementById('suggest');
+let sugList=[],sugIdx=-1;
+function pick(m){want.value=m.id;search.value=m.name;suggest.style.display='none';render()}
+search.oninput=()=>{
+ const q=search.value.trim();
+ sugList=q?MONS.filter(m=>!m.leg&&(m.name.includes(q)||String(m.id).startsWith(q))).slice(0,30):[];
+ sugIdx=sugList.length?0:-1;
+ suggest.innerHTML=sugList.map((m,i)=>`<div class="item${i===sugIdx?' on':''}" data-i="${i}"><img src="assets/shiny/${m.id}.png">#${m.id} ${m.name}（${['常见','少见','稀有'][m.tier]}）</div>`).join('');
+ suggest.style.display=sugList.length?'block':'none';
+ [...suggest.children].forEach(el=>el.onmousedown=()=>pick(sugList[+el.dataset.i]));
 };
+search.onkeydown=e=>{
+ if(!sugList.length)return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sugIdx=(sugIdx+(e.key==='ArrowDown'?1:-1)+sugList.length)%sugList.length;[...suggest.children].forEach((c,i)=>c.className='item'+(i===sugIdx?' on':''));suggest.children[sugIdx].scrollIntoView({block:'nearest'})}
+ else if(e.key==='Enter'&&sugIdx>=0)pick(sugList[sugIdx]);
+ else if(e.key==='Escape')suggest.style.display='none';
+};
+search.onblur=()=>setTimeout(()=>suggest.style.display='none',150);
 render();

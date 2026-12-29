@@ -6,3 +6,10 @@ select{font-size:16px;padding:9px;border-radius:9px;background:#232842;color:#ff
 .card{background:#1e2338;border-radius:14px;padding:16px;margin:14px 0}h2{margin:4px 0 10px;font-size:18px}
 .grid{display:flex;flex-wrap:wrap;gap:8px}.chip{background:#2a3050;border-radius:999px;padding:4px 12px 4px 6px;font-size:14px;display:inline-flex;align-items:center;gap:6px}.chip img{width:36px;height:36px;image-rendering:pixelated}
 .chip b{color:#ffd778}.note{color:#9aa3c0;font-size:13px;line-height:1.6}
+
+.searchbox{position:relative;display:inline-block}
+#search{font-size:16px;padding:9px;border-radius:9px;background:#232842;color:#fff;border:1px solid #3a4166}
+#suggest{position:absolute;left:0;top:calc(100% + 4px);min-width:280px;max-height:320px;overflow:auto;background:#232842;border:1px solid #3a4166;border-radius:9px;z-index:10;display:none}
+#suggest .item{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;font-size:15px}
+#suggest .item:hover,#suggest .item.on{background:#2f3763}
+#suggest img{width:36px;height:36px;image-rendering:pixelated}
