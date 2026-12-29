@@ -52,8 +52,11 @@ render();
 
 let myBox=JSON.parse(localStorage.getItem('mybox')||'null')||[...MYBOX],boxSel=null;
 function renderBox(){
- document.getElementById('mygrid').innerHTML=myBox.map(id=>{const m=MONS.find(x=>x.id===id);return m?`<span class="chip" data-id="${id}" style="cursor:pointer;${boxSel===id?'outline:2px solid #ffd778':''}"><img src="assets/shiny/${id}.png">#${id} ${m.name}</span>`:''}).join('');
- [...document.getElementById('mygrid').children].forEach(el=>el.onclick=()=>{boxSel=+el.dataset.id;renderBox()});
+ document.getElementById('mygrid').innerHTML=[2,1,0].map(tier=>{
+  const list=myBox.map(id=>MONS.find(x=>x.id===id)).filter(m=>m&&m.tier===tier);
+  return list.length?`<div style="width:100%"><h2 style="margin:12px 0 8px">${['常见','少见','稀有'][tier]}（${list.length} 只）</h2><div class="grid">${list.map(m=>`<span class="chip" data-id="${m.id}" style="cursor:pointer;${boxSel===m.id?'outline:2px solid #ffd778':''}"><img src="assets/shiny/${m.id}.png">#${m.id} ${m.name}</span>`).join('')}</div></div>`:'';
+ }).join('');
+ [...document.querySelectorAll('#mygrid .chip')].forEach(el=>el.onclick=()=>{boxSel=+el.dataset.id;renderBox()});
  const out=document.getElementById('boxout');
  if(!boxSel){out.innerHTML='';return}
  const g=MONS.find(m=>m.id===boxSel);
