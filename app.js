@@ -52,6 +52,7 @@ render();
 
 let myBox=JSON.parse(localStorage.getItem('mybox')||'null')||[...MYBOX],boxSel=null;
 let myDex=new Set(JSON.parse(localStorage.getItem('mydex')||'null')||MYDEX);
+let myMons=JSON.parse(localStorage.getItem('mymons')||'null')||MYMONS;
 function renderBox(){
  document.getElementById('mygrid').innerHTML=[2,1,0].map(tier=>{
   const list=myBox.map(id=>MONS.find(x=>x.id===id)).filter(m=>m&&m.tier===tier);
@@ -71,6 +72,8 @@ document.querySelectorAll('.tooltab').forEach(t=>t.onclick=()=>{
  document.querySelectorAll('.tooltab').forEach(x=>x.classList.toggle('on',x===t));
  document.getElementById('tool-trade').style.display=t.dataset.tool==='trade'?'':'none';
  document.getElementById('tool-box').style.display=t.dataset.tool==='box'?'':'none';
+ document.getElementById('tool-under').style.display=t.dataset.tool==='under'?'':'none';
+ if(t.dataset.tool==='under')renderUnder();
  if(t.dataset.tool==='box')renderBox();
 });
 const importbox=document.getElementById('importbox'),boxfile=document.getElementById('boxfile');
@@ -82,7 +85,7 @@ function importBoxFile(f){
   const megaBase={74451:248,72481:445};
   const ids=[...new Set(d.mons.filter(m=>m.shiny).map(m=>megaBase[m.id]||m.id))].filter(id=>MONS.some(m=>m.id===id));
   if(!ids.length){alert('文件里没找到异色，确认是 BOX 导出文件');return}
-  myBox=ids.sort((a,b)=>a-b);boxSel=null;localStorage.setItem('mybox',JSON.stringify(myBox));if(Array.isArray(d.shinyDex)){myDex=new Set(d.shinyDex);localStorage.setItem('mydex',JSON.stringify(d.shinyDex))}noteBox();renderBox();
+  myBox=ids.sort((a,b)=>a-b);boxSel=null;localStorage.setItem('mybox',JSON.stringify(myBox));myMons=d.mons.map(m=>({id:m.id,level:m.level,rank:m.rank,shiny:m.shiny}));localStorage.setItem('mymons',JSON.stringify(myMons));if(Array.isArray(d.shinyDex)){myDex=new Set(d.shinyDex);localStorage.setItem('mydex',JSON.stringify(d.shinyDex))}noteBox();renderBox();
  }catch(err){alert('文件解析失败，确认是 BOX 导出的 JSON')}});
 }
 importbox.onclick=()=>boxfile.click();
@@ -91,3 +94,28 @@ importbox.ondragover=e=>{e.preventDefault();importbox.classList.add('over')};
 importbox.ondragleave=()=>importbox.classList.remove('over');
 importbox.ondrop=e=>{e.preventDefault();importbox.classList.remove('over');importBoxFile(e.dataTransfer.files[0])};
 noteBox();
+
+const UNDER=[
+['繁茂',387,[[250,'凤王'],[485,'席多蓝恩'],[212,'超级巨钳螳螂']]],
+['水淹',370,[[483,'帝牙卢卡'],[64601,'暗黑酋雷姆'],[3,'超级妙蛙花']]],
+['冰封',363,[[382,'盖欧卡'],[644,'捷克罗姆'],[248,'超级班基拉斯']]],
+['水晶',363,[[643,'莱希拉姆'],[494,'比克提尼'],[214,'超级赫拉克罗斯']]],
+['坑道',359,[[646,'酋雷姆'],[486,'雷吉奇卡斯'],[376,'超级巨金怪']]],
+['火山',354,[[382,'原始盖欧卡'],[647,'凯路迪欧'],[471,'冰伊布']]],
+['工业',352,[[383,'固拉多'],[385,'基拉祈'],[445,'超级烈咬陆鲨']]],
+['骸骨',351,[[484,'帕路奇亚'],[64602,'焰白酋雷姆'],[208,'超级大钢蛇']]],
+['陨石',349,[[716,'哲尔尼亚斯'],[487,'起源骑拉帝纳'],[130,'超级暴鲤龙']]],
+['巢穴',347,[[244,'炎帝'],[150,'超梦'],[475,'超级艾路雷朵']]],
+['远古',333,[[717,'伊裴尔塔尔'],[144,'急冻鸟'],[376,'巨金怪']]],
+['幽暗',317,[[645,'灵兽土地云'],[649,'冰冻盖诺赛克特'],[229,'超级黑鲁加']]],
+];
+function renderUnder(){
+ const base=id=>id>10000?Math.floor(id/100):id;
+ document.getElementById('underout').innerHTML=UNDER.map(([name,floor,team])=>`<div class="card"><h2>${name} ${floor} 层</h2><div class="grid">${team.map(([id,nm])=>{
+  const cand=myMons.filter(m=>m.id===id||base(m.id)===base(id)&&id<10000);
+  const best=cand.sort((a,b)=>(b.shiny-a.shiny)||(b.rank-a.rank))[0];
+  const img=MONS.some(m=>m.id===id)?id:base(id);
+  const style=best?(best.shiny?'outline:2px solid #ffd778':'outline:2px solid #5a6285'):'opacity:.45';
+  const tag=best?`${best.shiny?'异色':'普通'} Lv.${best.level} R${best.rank}`:'还没有';
+  return `<span class="chip" style="${style}"><img loading="lazy" src="assets/shiny/${img}.png">${nm} <b>${tag}</b></span>`}).join('')}</div></div>`).join('');
+}
