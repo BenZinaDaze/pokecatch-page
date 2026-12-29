@@ -63,7 +63,7 @@ function renderBox(){
  const g=MONS.find(m=>m.id===boxSel);
  const rows=MONS.filter(m=>!m.leg&&m.tier===g.tier&&m.id!==g.id&&!myBox.includes(m.id)).map(w=>[chance(g,w),w]).sort((a,b)=>(myDex.has(a[1].id)-myDex.has(b[1].id))||b[0]-a[0]);
  const bands=[['必成 100%',p=>p>=.999],['50%–99%',p=>p>=.5&&p<.999],['30%–50%',p=>p>=.3&&p<.5],['10%–30%',p=>p>=.1&&p<.3],['10% 以下',p=>p<.1]];
- out.innerHTML=`<h2 style="margin-top:18px">用异色${g.name}能换到（已排除你已有的）</h2>`+bands.map(([title,f])=>{
+ out.innerHTML=`<h2 style="margin-top:18px">用异色${g.name}能换到（已排除你现在拥有的）</h2>`+bands.map(([title,f])=>{
   const list=rows.filter(([p])=>f(p));
   return `<div class="card"><h2>${title}（${list.length} 只）</h2><div class="grid">${list.map(([p,w])=>`<span class="chip" style="${myDex.has(w.id)?'':'outline:2px solid #ffd778'}"><img loading="lazy" src="assets/shiny/${w.id}.png">#${w.id} ${w.name} <b>${(p*100).toFixed(1)}%</b>${myDex.has(w.id)?'':' <b>图鉴未有</b>'}</span>`).join('')||'<span class="note">无</span>'}</div></div>`}).join('');
 }
@@ -74,7 +74,7 @@ document.querySelectorAll('.tooltab').forEach(t=>t.onclick=()=>{
  if(t.dataset.tool==='box')renderBox();
 });
 const importbox=document.getElementById('importbox'),boxfile=document.getElementById('boxfile');
-function noteBox(){document.getElementById('boxnote').textContent=myBox.length?`已导入 ${myBox.length} 只异色，点一只看它能换到哪些其他异色（同稀有度，按当前市场行情，已排除你已有的）。名单保存在本浏览器，下次打开还在。`:'还没有导入 BOX，先导入导出文件。'}
+function noteBox(){document.getElementById('boxnote').textContent=myBox.length?`已导入 ${myBox.length} 只异色，点一只看它能换到哪些其他异色（同稀有度，按当前市场行情，已排除你现在拥有的）。名单保存在本浏览器，下次打开还在。`:'还没有导入 BOX，先导入导出文件。'}
 function importBoxFile(f){
  if(!f)return;
  f.text().then(txt=>{try{
