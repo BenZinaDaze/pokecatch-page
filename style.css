@@ -1,0 +1,8 @@
+
+body{font-family:system-ui;background:#161926;color:#e8ebf5;margin:0;padding:22px}h1{color:#ffd778;font-size:24px}
+select{font-size:16px;padding:9px;border-radius:9px;background:#232842;color:#fff;border:1px solid #3a4166}
+.tabs{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}.tab{padding:9px 16px;border-radius:999px;background:#232842;cursor:pointer;border:1px solid #3a4166}
+.tab.on{background:#ffd778;color:#161926;font-weight:700}
+.card{background:#1e2338;border-radius:14px;padding:16px;margin:14px 0}h2{margin:4px 0 10px;font-size:18px}
+.grid{display:flex;flex-wrap:wrap;gap:8px}.chip{background:#2a3050;border-radius:999px;padding:4px 12px 4px 6px;font-size:14px;display:inline-flex;align-items:center;gap:6px}.chip img{width:36px;height:36px;image-rendering:pixelated}
+.chip b{color:#ffd778}.note{color:#9aa3c0;font-size:13px;line-height:1.6}
