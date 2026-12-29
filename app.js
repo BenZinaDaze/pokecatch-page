@@ -29,7 +29,7 @@ function render(){
  const bands=[['必成 100%',p=>p>=.999],['50%–99%',p=>p>=.5&&p<.999],['30%–50%',p=>p>=.3&&p<.5],['10%–30%',p=>p>=.1&&p<.3],['10% 以下',p=>p<.1]];
  document.getElementById('out').innerHTML=bands.map(([title,f])=>{
   const list=rows.filter(([p])=>f(p));
-  return `<div class="card"><h2>${title}（${list.length} 只）</h2><div class="grid">${list.map(([p,g])=>`<span class="chip" style="${myBox.includes(g.id)?'outline:2px solid #ffd778':''}"><img loading="lazy" src="assets/shiny/${g.id}.png">#${g.id} ${g.name} <b>${(p*100).toFixed(1)}%</b>${myBox.includes(g.id)?' <b>我有</b>':''}</span>`).join('')||'<span class="note">无</span>'}</div></div>`}).join('');
+  return `<div class="card"><h2>${title}（${list.length} 只）</h2><div class="grid">${list.map(([p,g])=>`<span class="chip" style="${myBox.includes(g.id)?'outline:2px solid #ffd778':''}"><img loading="lazy" src="assets/shiny/${g.id}.png">#${g.id} ${g.name} <b>${(p*100).toFixed(1)}%</b></span>`).join('')||'<span class="note">无</span>'}</div></div>`}).join('');
 }
 const search=document.getElementById('search'),suggest=document.getElementById('suggest');
 let sugList=[],sugIdx=-1;
@@ -66,7 +66,7 @@ function renderBox(){
  const bands=[['必成 100%',p=>p>=.999],['50%–99%',p=>p>=.5&&p<.999],['30%–50%',p=>p>=.3&&p<.5],['10%–30%',p=>p>=.1&&p<.3],['10% 以下',p=>p<.1]];
  out.innerHTML=`<h2 style="margin-top:18px">用异色${g.name}能换到（已排除你现在拥有的，金框是图鉴里还没有的）</h2>`+bands.map(([title,f])=>{
   const list=rows.filter(([p])=>f(p));
-  return `<div class="card"><h2>${title}（${list.length} 只）</h2><div class="grid">${list.map(([p,w])=>`<span class="chip" style="${myDex.has(w.id)?'':'outline:2px solid #ffd778'}"><img loading="lazy" src="assets/shiny/${w.id}.png">#${w.id} ${w.name} <b>${(p*100).toFixed(1)}%</b>${myDex.has(w.id)?'':' <b>图鉴未有</b>'}</span>`).join('')||'<span class="note">无</span>'}</div></div>`}).join('');
+  return `<div class="card"><h2>${title}（${list.length} 只）</h2><div class="grid">${list.map(([p,w])=>`<span class="chip" style="${myDex.has(w.id)?'':'outline:2px solid #ffd778'}"><img loading="lazy" src="assets/shiny/${w.id}.png">#${w.id} ${w.name} <b>${(p*100).toFixed(1)}%</b></span>`).join('')||'<span class="note">无</span>'}</div></div>`}).join('');
 }
 document.querySelectorAll('.tooltab').forEach(t=>t.onclick=()=>{
  document.querySelectorAll('.tooltab').forEach(x=>x.classList.toggle('on',x===t));
