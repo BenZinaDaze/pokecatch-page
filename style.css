@@ -20,3 +20,5 @@ select{font-size:16px;padding:9px;border-radius:8px;background:#232842;color:#ff
 
 .importbox{border:2px dashed #3a4166;border-radius:10px;padding:22px;text-align:center;color:#9aa3c0;cursor:pointer;margin:14px 0}
 .importbox:hover,.importbox.over{border-color:#ffd778;color:#e8ebf5}
+
+.bmbtn{display:inline-block;background:#ffd778;color:#161926;font-weight:700;padding:6px 14px;border-radius:8px;text-decoration:none;cursor:grab}
