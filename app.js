@@ -50,9 +50,9 @@ search.onkeydown=e=>{
 search.onblur=()=>setTimeout(()=>suggest.style.display='none',150);
 render();
 
-let myBox=JSON.parse(localStorage.getItem('mybox')||'null')||[...MYBOX],boxSel=null;
-let myDex=new Set(JSON.parse(localStorage.getItem('mydex')||'null')||MYDEX);
-let myMons=JSON.parse(localStorage.getItem('mymons')||'null')||MYMONS;
+let myBox=JSON.parse(localStorage.getItem('mybox')||'null')||[],boxSel=null;
+let myDex=new Set(JSON.parse(localStorage.getItem('mydex')||'null')||[]);
+let myMons=JSON.parse(localStorage.getItem('mymons')||'null')||[];
 function renderBox(){
  document.getElementById('mygrid').innerHTML=[2,1,0].map(tier=>{
   const list=myBox.map(id=>MONS.find(x=>x.id===id)).filter(m=>m&&m.tier===tier);
