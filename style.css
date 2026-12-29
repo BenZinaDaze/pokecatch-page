@@ -13,3 +13,7 @@ select{font-size:16px;padding:9px;border-radius:9px;background:#232842;color:#ff
 #suggest .item{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;font-size:15px}
 #suggest .item:hover,#suggest .item.on{background:#2f3763}
 #suggest img{width:36px;height:36px;image-rendering:pixelated}
+
+.tooltabs{display:flex;gap:8px;margin:14px 0;border-bottom:1px solid #3a4166}
+.tooltab{padding:8px 16px;border:1px solid #3a4166;border-bottom:none;border-radius:9px 9px 0 0;background:#1b2038;color:#9aa3c7;cursor:pointer}
+.tooltab.on{background:#2f3763;color:#fff}
