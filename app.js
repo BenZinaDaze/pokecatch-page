@@ -51,6 +51,7 @@ search.onblur=()=>setTimeout(()=>suggest.style.display='none',150);
 render();
 
 let myBox=JSON.parse(localStorage.getItem('mybox')||'null')||[...MYBOX],boxSel=null;
+let myDex=new Set(JSON.parse(localStorage.getItem('mydex')||'null')||MYDEX);
 function renderBox(){
  document.getElementById('mygrid').innerHTML=[2,1,0].map(tier=>{
   const list=myBox.map(id=>MONS.find(x=>x.id===id)).filter(m=>m&&m.tier===tier);
@@ -60,11 +61,11 @@ function renderBox(){
  const out=document.getElementById('boxout');
  if(!boxSel){out.innerHTML='';return}
  const g=MONS.find(m=>m.id===boxSel);
- const rows=MONS.filter(m=>!m.leg&&m.tier===g.tier&&m.id!==g.id&&!myBox.includes(m.id)).map(w=>[chance(g,w),w]).sort((a,b)=>b[0]-a[0]);
+ const rows=MONS.filter(m=>!m.leg&&m.tier===g.tier&&m.id!==g.id&&!myBox.includes(m.id)).map(w=>[chance(g,w),w]).sort((a,b)=>(myDex.has(a[1].id)-myDex.has(b[1].id))||b[0]-a[0]);
  const bands=[['必成 100%',p=>p>=.999],['50%–99%',p=>p>=.5&&p<.999],['30%–50%',p=>p>=.3&&p<.5],['10%–30%',p=>p>=.1&&p<.3],['10% 以下',p=>p<.1]];
  out.innerHTML=`<h2 style="margin-top:18px">用异色${g.name}能换到（已排除你已有的）</h2>`+bands.map(([title,f])=>{
   const list=rows.filter(([p])=>f(p));
-  return `<div class="card"><h2>${title}（${list.length} 只）</h2><div class="grid">${list.map(([p,w])=>`<span class="chip"><img loading="lazy" src="assets/shiny/${w.id}.png">#${w.id} ${w.name} <b>${(p*100).toFixed(1)}%</b></span>`).join('')||'<span class="note">无</span>'}</div></div>`}).join('');
+  return `<div class="card"><h2>${title}（${list.length} 只）</h2><div class="grid">${list.map(([p,w])=>`<span class="chip" style="${myDex.has(w.id)?'':'outline:2px solid #ffd778'}"><img loading="lazy" src="assets/shiny/${w.id}.png">#${w.id} ${w.name} <b>${(p*100).toFixed(1)}%</b>${myDex.has(w.id)?'':' <b>图鉴未有</b>'}</span>`).join('')||'<span class="note">无</span>'}</div></div>`}).join('');
 }
 document.querySelectorAll('.tooltab').forEach(t=>t.onclick=()=>{
  document.querySelectorAll('.tooltab').forEach(x=>x.classList.toggle('on',x===t));
@@ -81,7 +82,7 @@ function importBoxFile(f){
   const megaBase={74451:248,72481:445};
   const ids=[...new Set(d.mons.filter(m=>m.shiny).map(m=>megaBase[m.id]||m.id))].filter(id=>MONS.some(m=>m.id===id));
   if(!ids.length){alert('文件里没找到异色，确认是 BOX 导出文件');return}
-  myBox=ids.sort((a,b)=>a-b);boxSel=null;localStorage.setItem('mybox',JSON.stringify(myBox));noteBox();renderBox();
+  myBox=ids.sort((a,b)=>a-b);boxSel=null;localStorage.setItem('mybox',JSON.stringify(myBox));if(Array.isArray(d.shinyDex)){myDex=new Set(d.shinyDex);localStorage.setItem('mydex',JSON.stringify(d.shinyDex))}noteBox();renderBox();
  }catch(err){alert('文件解析失败，确认是 BOX 导出的 JSON')}});
 }
 importbox.onclick=()=>boxfile.click();
