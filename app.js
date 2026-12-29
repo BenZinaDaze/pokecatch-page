@@ -107,12 +107,12 @@ const UNDER=[
 ['骸骨',351,[[484,'帕路奇亚'],[64602,'焰白酋雷姆'],[208,'超级大钢蛇']]],
 ['陨石',349,[[716,'哲尔尼亚斯'],[487,'起源骑拉帝纳'],[130,'超级暴鲤龙']]],
 ['巢穴',347,[[244,'炎帝'],[150,'超梦'],[475,'超级艾路雷朵']]],
-['远古',333,[[717,'伊裴尔塔尔'],[144,'急冻鸟'],[376,'巨金怪']]],
+['远古',333,[[717,'伊裴尔塔尔'],[144,'急冻鸟'],[376,'巨金怪']],'原始固拉多替伊裴尔塔尔 → 341 层'],
 ['幽暗',317,[[645,'灵兽土地云'],[649,'冰冻盖诺赛克特'],[229,'超级黑鲁加']]],
 ];
 function renderUnder(){
  const base=id=>id>10000?Math.floor(id/100):id;
- document.getElementById('underout').innerHTML=UNDER.map(([name,floor,team])=>`<div class="urow"><span class="uname">${name}</span><span class="ufloor">${floor} 层</span><span class="uteam">${team.map(([id,nm])=>{
+ document.getElementById('underout').innerHTML=UNDER.map(([name,floor,team,note])=>`<div class="urow"><span class="uname">${name}</span><span class="ufloor">${floor} 层</span><span class="uteam">${team.map(([id,nm])=>{
   const img=MONS.some(m=>m.id===id)?id:base(id);
-  return `<span class="chip"><span class="imgwrap"><img loading="lazy" src="assets/shiny/${img}.png"><span class="shinybadge">✦</span></span>${nm}</span>`}).join('')}</span></div>`).join('');
+  return `<span class="chip"><span class="imgwrap"><img loading="lazy" src="assets/shiny/${img}.png"><span class="shinybadge">✦</span></span>${nm}</span>`}).join('')}</span>${note?`<span class="unote">${note}</span>`:''}</div>`).join('');
 }
