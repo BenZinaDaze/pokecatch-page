@@ -34,4 +34,4 @@ select{font-size:16px;padding:9px;border-radius:8px;background:#232842;color:#ff
 
 .uteam{display:grid;grid-template-columns:repeat(3,1fr);flex:1}
 .uteam .chip{justify-content:flex-start}
-.unote{color:#9aa3c0;font-size:13px;white-space:nowrap}
+.unote{color:#9aa3c0;font-size:13px;width:190px;flex:none}
