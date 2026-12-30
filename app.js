@@ -189,7 +189,7 @@ function runSim(){
  const out=document.getElementById('sim-out');
  if(!simTeam.length){out.innerHTML='<div class="note">先选队伍</div>';return}
  const zone=SIM.zones.find(z=>z.id===simBoss);
- const team=simTeam.map(m=>({id:m.id,level:m.level,rank:m.rank||0,shiny:!!m.shiny,taste:m.up?{h:m.h,up:m.up}:null,ban:m.ban||[]}));
+ const sbMap=simShinyBonus(myDex);const team=simTeam.map(m=>({id:m.id,level:m.level,rank:m.rank||0,shiny:!!m.shiny,sb:sbMap[simRegionOf(m.id)]||0,taste:m.up?{h:m.h,up:m.up}:null,ban:m.ban||[]}));
  out.innerHTML='<div class="note">模拟中…</div>';
  setTimeout(()=>{const p=simWinRate(team,zone,simElite,400);
   out.innerHTML=`<div class="card"><h2>${simName(simBoss)}${simElite?' 精英 '+['I','II','III','IV','V'][simElite-1]:''} 胜率 ${(p*100).toFixed(1)}%（400 场）</h2></div>`},10);

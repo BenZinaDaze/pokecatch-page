@@ -10,7 +10,7 @@ function simStats(m,eliteTier){
  const b=SIM.dex[m.id].s,L=m.level;
  let rank=Math.min(5,Math.max(0,m.rank||0));
  if(eliteTier&&rank>eliteTier)rank=eliteTier+(rank-eliteTier)*0.1;
- const sh=(m.shiny?1.1:1)*(SIM.cfg.rankStat**rank);
+ const sh=(m.shiny?1+(m.sb!=null?m.sb:0.1):1)*(SIM.cfg.rankStat**rank);
  const f=k=>Math.floor((Math.floor(2*b[k]*L/100)+5)*sh*simTasteMul(m.taste,k));
  return{hp:Math.floor((Math.floor(2*b.hp*L/100)+L+10)*sh),atk:f('atk'),def:f('def'),spa:f('spa'),spd:f('spd'),spe:f('spe')};
 }
@@ -166,4 +166,21 @@ function simBossFight(team,zone,eliteTier){
 function simWinRate(team,zone,eliteTier,n){
  let w=0;for(let i=0;i<n;i++)if(simBossFight(team,zone,eliteTier))w++;
  return w/n;
+}
+
+// 异色图鉴地区加成：每 10% 图鉴 +2%，上限 +20%（排除传说/幻兽/任务宠）
+function simShinyBonus(shinyDex){
+ const has=new Set();for(const id of shinyDex||[]){has.add(+id);const n=SIM.dex[id]?.num;if(n)has.add(n)}
+ const quest=new Set(SIM.quest),out={};
+ for(const r of SIM.regions){
+  const l=Object.keys(SIM.dex).map(Number).filter(id=>id>=r.dex[0]&&id<=r.dex[1]&&!SIM.dex[id].leg&&!quest.has(id));
+  out[r.key]=l.length?Math.min(10,Math.floor(l.filter(id=>has.has(id)).length*10/l.length))*0.2/10:0;
+ }
+ return out;
+}
+function simRegionOf(id){
+ const d=SIM.dex[id];if(!d)return null;
+ if(d.reg)return d.reg;
+ const n=d.num||id;
+ return SIM.regions.find(r=>n>=r.dex[0]&&n<=r.dex[1])?.key||null;
 }
