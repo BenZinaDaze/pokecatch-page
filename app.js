@@ -74,10 +74,12 @@ document.querySelectorAll('.tooltab').forEach(t=>t.onclick=()=>{
  document.getElementById('tool-box').style.display=t.dataset.tool==='box'?'':'none';
  document.getElementById('tool-under').style.display=t.dataset.tool==='under'?'':'none';
  document.getElementById('tool-shinytab').style.display=t.dataset.tool==='shinytab'?'':'none';
- document.getElementById('tabs').style.display=(t.dataset.tool==='under'||t.dataset.tool==='shinytab')?'none':'flex';
+ document.getElementById('tool-sim').style.display=t.dataset.tool==='sim'?'':'none';
+ document.getElementById('tabs').style.display=(t.dataset.tool==='under'||t.dataset.tool==='shinytab'||t.dataset.tool==='sim')?'none':'flex';
  if(t.dataset.tool==='under')renderUnder();
  if(t.dataset.tool==='box')renderBox();
  if(t.dataset.tool==='shinytab')renderShinyTrade();
+ if(t.dataset.tool==='sim')renderSim();
 });
 const importbox=document.getElementById('importbox'),boxfile=document.getElementById('boxfile');
 function noteBox(){document.getElementById('boxnote').textContent=myBox.length?`已导入 ${myBox.length} 只异色，点一只看它能换到哪些其他异色（同稀有度，按当前市场行情，已排除你现在拥有的，金框是图鉴里还没有的）。名单保存在本浏览器，下次打开还在。`:'还没有导入 BOX，先导入导出文件。'}
@@ -168,4 +170,27 @@ function renderShinyTrade(){
  rows.sort((a,b)=>b.gain-a.gain||a.extra-b.extra||a.steps.length-b.steps.length||a.level-b.level||a.e.id-b.e.id);
  document.getElementById('st-out').innerHTML=`<div class="card"><h2>换入方案（${rows.length} 只）</h2><div class="grid">${rows.map(r=>`<span class="chip" style="${r.gain>=2?'outline:2px solid #ffd778':''}"><img loading="lazy" src="assets/shiny/${MONS.some(m=>m.id===r.e.id)?r.e.id:stBase(r.e.id)}.png">#${r.e.id} ${r.e.name} <b>+${r.gain}</b>${r.steps.slice(1).map(s=>` → ${stById.get(s.id).name}（${s.via}）`).join('')}</span>`).join('')||'<span class="note">无</span>'}</div></div>
  <div class="note" style="margin:10px 0">用同档异色交换，无需先登记普通色。自动进化成功时，前后两种都登记，只留下进化后的个体。挂单预留当日同档 1 次额度，普通档起始 2 次，城都、神奥、卡洛斯冠军徽章各加 1 次，额度按巴黎午夜重置。无人接单时 180 分钟到期退还宝可梦和手续费，主动撤回不退手续费。异色百变怪不能交换。</div>`;
+}
+// 神兽/精英模拟 tab
+let simBoss=250,simElite=0,simTeam=[];
+function simName(id){return MONS.find(m=>m.id===id)?.name||('#'+id)}
+function renderSim(){
+ const c=document.getElementById('sim-controls');if(!c)return;
+ const btn=(on,label,fn)=>`<span class="tab${on?' on':''}" onclick="${fn}">${label}</span>`;
+ const zones=[...new Map(SIM.zones.map(z=>[z.id,z])).values()];
+ c.innerHTML=`<div class="note" style="margin:8px 0">选择神兽</div><div class="grid" style="max-height:180px;overflow:auto">${zones.map(z=>`<span class="chip" style="cursor:pointer;${simBoss===z.id?'outline:2px solid #ffd778':'opacity:.75'}" onclick="simBoss=${z.id};renderSim()"><img loading="lazy" src="assets/shiny/${MONS.some(m=>m.id===z.id)?z.id:Math.floor(z.id/100)}.png">${simName(z.id)}</span>`).join('')}</div>
+ <div class="note" style="margin:8px 0">难度</div><div class="tabs">${btn(simElite===0,'普通',`simElite=0;renderSim()`)}${[1,2,3,4,5].map(i=>btn(simElite===i,'精英 '+['I','II','III','IV','V'][i-1],`simElite=${i};renderSim()`)).join('')}</div>
+ <div class="note" style="margin:8px 0">队伍（${simTeam.length}/6，点 BOX 里的宝可梦加入，点队伍里的移除）</div>
+ <div class="grid">${simTeam.map((m,i)=>`<span class="chip" style="cursor:pointer;outline:2px solid ${m.shiny?'#ffd778':'#8a8fa3'}" onclick="simTeam.splice(${i},1);renderSim()"><img src="assets/shiny/${MONS.some(x=>x.id===m.id)?m.id:Math.floor(m.id/100)}.png">${simName(m.id)} Lv.${m.level} R${m.rank||0}${m.shiny?' ✦':''}</span>`).join('')||'<span class="note">还没选</span>'}</div>
+ ${myMons.length?`<div class="grid" style="max-height:260px;overflow:auto;margin-top:10px">${[...myMons].sort((a,b)=>b.level-a.level).map((m,i)=>`<span class="chip" style="cursor:pointer" onclick="if(simTeam.length<6){simTeam.push(myMons[${myMons.indexOf(m)}]);renderSim()}"><img loading="lazy" src="assets/shiny/${MONS.some(x=>x.id===m.id)?m.id:Math.floor(m.id/100)}.png">${simName(m.id)} Lv.${m.level} R${m.rank||0}${m.shiny?' ✦':''}</span>`).join('')}</div>`:'<div class="note" style="margin:8px 0">先在上面导入 BOX</div>'}
+ <div style="margin:14px 0"><span class="tab on" onclick="runSim()">模拟 400 场</span></div>`;
+}
+function runSim(){
+ const out=document.getElementById('sim-out');
+ if(!simTeam.length){out.innerHTML='<div class="note">先选队伍</div>';return}
+ const zone=SIM.zones.find(z=>z.id===simBoss);
+ const team=simTeam.map(m=>({id:m.id,level:m.level,rank:m.rank||0,shiny:!!m.shiny,taste:m.up?{h:m.h,up:m.up}:null,ban:m.ban||[]}));
+ out.innerHTML='<div class="note">模拟中…</div>';
+ setTimeout(()=>{const p=simWinRate(team,zone,simElite,400);
+  out.innerHTML=`<div class="card"><h2>${simName(simBoss)}${simElite?' 精英 '+['I','II','III','IV','V'][simElite-1]:''} 胜率 ${(p*100).toFixed(1)}%（400 场）</h2></div>`},10);
 }
