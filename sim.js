@@ -9,7 +9,7 @@ function makeSim(DB){
  function statsOf(m,tier,enemy){
   const base=DB.dex[m.id].base,level=m.level,rank=m.rank||0;
   const eff=tier&&rank>tier?tier+(rank-tier)*DB.over:rank;
-  const shiny=m.shiny?(m.shinyBonus!=null?m.shinyBonus/100:enemy?DB.shinyFoe:0):0;
+  const shiny=m.shiny?(m.shinyBonus!=null?m.shinyBonus/100:DB.shinyFoe):0;
   const mult=(1+shiny)*DB.rank**eff,stats={};
   for(const k in base){
    const raw=Math.floor(2*base[k]*level/100)+(k==='hp'?level+10:5);
