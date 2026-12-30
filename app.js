@@ -150,12 +150,12 @@ function renderShinyTrade(){
  reg.innerHTML=`<div class="tabs">${ST_TIERS.map(([k,n])=>btn(stTier===k,n,`stTier='${k}';renderShinyTrade()`)).join('')}</div>
  <div class="note" style="margin:8px 0">目标地区</div><div class="tabs">${ST_REGIONS.map(([k,n])=>btn(stRegion===k,n,`stRegion='${k}';renderShinyTrade()`)).join('')}</div>
  <div class="note" style="margin:8px 0">异色图鉴来源</div><div class="tabs">${btn(stSource==='manual','手动勾选',`stSource='manual';localStorage.setItem('pc-shiny-trade-source','manual');renderShinyTrade()`)}${btn(stSource==='box','我的 Box',`stSource='box';localStorage.setItem('pc-shiny-trade-source','box');renderShinyTrade()`)}</div>
- ${stSource==='manual'?`<div class="note" style="margin:8px 0">勾选已登记的异色（${stManual.size} 种）</div><div class="grid" style="max-height:220px;overflow:auto">${TRADE.filter(e=>e.region===stRegion&&ST_TIERS.some(([k])=>k===e.rarity)&&!e.trade).map(e=>`<span class="chip" style="cursor:pointer;${stManual.has(e.id)?'outline:2px solid #ffd778':'opacity:.6'}" onclick="stManual.has(${e.id})?stManual.delete(${e.id}):stManual.add(${e.id});localStorage.setItem('pc-shiny-trade-dex',JSON.stringify([...stManual]));renderShinyTrade()"><img loading="lazy" src="assets/shiny/${MONS.some(m=>m.id===e.id)?e.id:stBase(e.id)}.png">#${e.id} ${e.name}</span>`).join('')}</div>`:''}`;
+ ${stSource==='manual'?`<div class="note" style="margin:8px 0">勾选已登记的异色（${stManual.size} 种）</div><div class="grid" style="max-height:220px;overflow:auto">${TRADE.filter(e=>e.id<=721&&e.region===stRegion&&ST_TIERS.some(([k])=>k===e.rarity)&&!e.trade).map(e=>`<span class="chip" style="cursor:pointer;${stManual.has(e.id)?'outline:2px solid #ffd778':'opacity:.6'}" onclick="stManual.has(${e.id})?stManual.delete(${e.id}):stManual.add(${e.id});localStorage.setItem('pc-shiny-trade-dex',JSON.stringify([...stManual]));renderShinyTrade()"><img loading="lazy" src="assets/shiny/${MONS.some(m=>m.id===e.id)?e.id:stBase(e.id)}.png">#${e.id} ${e.name}</span>`).join('')}</div>`:''}`;
  const dex=stSource==='box'?myDex:stManual;
  if(stSource==='box'&&!myDex.size){document.getElementById('st-out').innerHTML='<div class="note" style="margin:12px 0">尚未导入 Box。导入后即可按异色图鉴推荐。</div>';return}
  const rows=[];
  for(const e of TRADE){
-  if(e.rarity!==stTier||e.trade||e.id===132)continue;
+  if(e.rarity!==stTier||e.trade||e.id===132||(e.id>721&&e.id!==20101))continue;
   let best=null;
   for(const p of stPaths(e,[{id:e.id}],0,0)){
    const added=p.steps.map(s=>stBase(s.id)).filter(id=>stById.get(id)?.region===stRegion&&!dex.has(id));
