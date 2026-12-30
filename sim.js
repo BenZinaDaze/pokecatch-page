@@ -236,7 +236,7 @@ function makeSim(DB){
 
 // Adapter for the sim tab UI. Data (SIMDB) is extracted from the game itself
 // by the GitHub Action in .github/workflows/update-sim-data.yml.
-const SIM={zones:SIMDB.zones,dex:SIMDB.dex,moves:SIMDB.moves,cfg:{}};
+const SIM={zones:SIMDB.zones,dex:SIMDB.dex,moves:SIMDB.moves,cfg:{apart:SIMDB.apart||[]}};
 const _sim=makeSim(SIMDB);
 function simWinRate(team,zone,tier,n){return _sim.simulate(team,zone,tier,n).rate}
 function simScore(team,zone,tier,n){const r=_sim.simulate(team,zone,tier,n);return r.rate+r.progress*0.5}

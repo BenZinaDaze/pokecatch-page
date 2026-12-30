@@ -217,7 +217,7 @@ function autoSim(forced){
  out.innerHTML='<div class="note">自动组队中…</div>';
  setTimeout(()=>{
   const zone=SIM.zones.find(z=>z.id===simBoss),sbMap=simShinyBonus(myDex);
-  const bossTypes=SIM.dex[simBoss].t;
+  const bossTypes=SIM.dex[simBoss].types;
   // 候选池：按等级/阶级/异色/克制粗排取前 48
   const pool=myMons.map(m=>simMonOf(m,sbMap)).filter(m=>SIM.dex[m.id]);
   const score=m=>{const st=simStats(m,simElite);const u=simUnit(m,simElite,1);const k=simBestMove(u,{id:simBoss,st:simStats({id:simBoss,level:zone.level,rank:0},0),level:zone.level});
@@ -256,7 +256,7 @@ function autoSim(forced){
 
 
 // 以下按工具箱 tryWays/tryFind/tryPlan 逻辑复刻（MIT, SeaL773）：练满=等级到顶+等阶到上限+推荐口味
-function tasteRec(id){const s=SIM.dex[id]?.s;if(!s)return null;const up=s.atk>=s.spa?'atk':'spa';return{up,dn:up==='atk'?'spa':'atk'}}
+function tasteRec(id){const s=SIM.dex[id]?.base;if(!s)return null;const up=s.atk>=s.spa?'atk':'spa';return{up,dn:up==='atk'?'spa':'atk'}}
 function simWays(m,sbMap){
  const zone=SIM.zones.find(z=>z.id===simBoss);
  const top=simElite?100:(zone.level||100),ranks=simElite?simElite:5;
