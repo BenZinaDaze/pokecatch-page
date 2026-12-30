@@ -256,3 +256,14 @@ function simFits(team,c){
  for(const [a,bs] of SIMDB.apart||[]){if(c.id===a&&team.some(t=>bs.includes(t.id)))return false;if(bs.includes(c.id)&&team.some(t=>t.id===a))return false}
  return true;
 }
+function simStats(m,tier){return _sim.statsOf({...m,up:m.up||m.taste?.up||null,h:m.h||m.taste?.h||'',shinyBonus:m.shinyBonus!=null?m.shinyBonus:(m.sb!=null?m.sb*100:null)},tier||0,false)}
+function simUnit(m,tier){return {id:m.id,level:m.level,st:simStats(m,tier)}}
+function simEff(type,types){return types.reduce((a,t)=>a*(SIMDB.chart[type]?.[t]??1),1)}
+function simBestMove(u,boss){
+ const d=SIMDB.dex[u.id];let best=null,bs=-1;
+ for(const [lv,k] of d.learn){if(lv>u.level)continue;const mv=SIMDB.moves[k];if(!mv||!mv.power||mv.black)continue;
+  const eff=simEff(mv.type,SIMDB.dex[boss.id].types);if(!eff)continue;
+  const stab=d.types.includes(mv.type)?1.5:1;
+  const s=mv.power*eff*stab*mv.acc;if(s>bs){bs=s;best=k}}
+ return best||'struggle';
+}
