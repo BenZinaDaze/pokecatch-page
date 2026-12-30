@@ -324,3 +324,14 @@ function worthSim(){
   out.innerHTML=`<div class="card"><h2>找最值得练的（当前 ${(baseP*100).toFixed(1)}%）</h2>${list.length?`<div class="grid">${list.map(it=>`<span class="chip"><img src="assets/shiny/${MONS.some(x=>x.id===it.m.id)?it.m.id:Math.floor(it.m.id/100)}.png">${simName(it.m.id)} ${edLabel(it.full)}，换下${simName(base[it.i].id)} <b>${(it.p*100).toFixed(1)}%</b></span>`).join('')}</div>`:'<div class="note">整个盒子里，单独练哪一只都没有明显提高</div>'}</div>`;
  },10);
 }
+function trySim(){
+ if(!simTry)return;
+ const sbMap=simShinyBonus(myDex);
+ const src=myMons.find(m=>m.id===simTry.id&&!!m.shiny===simTry.shiny)||{id:simTry.id,level:simTry.level,rank:0,shiny:false};
+ const ed={};
+ if(simTry.level===100&&src.level<100)ed.full=true;
+ if(simTry.rank>(src.rank||0))ed.rank=simTry.rank;
+ if(simTry.shiny&&!src.shiny)ed.shiny=true;
+ if(simTry.taste)ed.taste=tasteRec(simTry.id);
+ autoSim(simEdMon(src,ed,sbMap));
+}
