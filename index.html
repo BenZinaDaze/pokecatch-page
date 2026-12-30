@@ -1,12 +1,12 @@
 <!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PokeCatch 工具</title><link rel="icon" href="favicon.ico">
-<link rel="stylesheet" href="style.css?v=35"></head><body>
+<link rel="stylesheet" href="style.css?v=36"></head><body>
 <h1>PokeCatch 工具</h1>
 <div class="tooltabs"><div class="tooltab on" data-tool="trade">异色交换成功率</div><div class="tooltab" data-tool="box">BOX 异色交换</div><div class="tooltab" data-tool="under">地下通道</div></div>
 <div class="tabs" id="tabs"></div>
 <div id="tool-trade"><label>想要：<span class="searchbox"><input id="search" placeholder="搜索名字或编号" autocomplete="off"><div id="suggest"></div></span></label>
 <div id="out"></div></div>
 <div id="tool-box" style="display:none"><div class="note" style="margin:10px 0">导出 BOX：把这个按钮拖到书签栏，在游戏页点击即可下载 pokecatch-box.json <a class="bmbtn" href="javascript:%28function%28%29%7Bif%28location.origin%21%3D%3D%22https%3A%2F%2Fpokecatch-online.app%22%29return%20alert%28%22%E8%AF%B7%E5%9C%A8%E6%B8%B8%E6%88%8F%E9%A1%B5%E4%BD%BF%E7%94%A8%22%29%3Bvar%20e%3DlocalStorage.getItem%28%22gachamon-save-v1%22%29%3Bif%28%21e%29return%20alert%28%22%E6%9C%AA%E6%89%BE%E5%88%B0%E6%9C%AC%E6%9C%BA%E5%AD%98%E6%A1%A3%22%29%3Bvar%20r%3DJSON.parse%28e%29%2Ca%3D%5B%5D%3Bfunction%20l%28g%2Cx%29%7Bif%28g.lent%29return%3Ba.push%28%7Bid%3ANumber%28g.id%29%2Clevel%3ANumber%28g.level%29%2Crank%3ANumber%28g.rank%7C%7C0%29%2Cshiny%3A%21%21g.shiny%2Csource%3Ax%7D%29%7Dr.mons.forEach%28function%28g%29%7Bl%28g%2C%22box%22%29%7D%29%3B%28%28r.under%7C%7C%7B%7D%29.slots%7C%7C%5B%5D%29.forEach%28function%28s%29%7B%28s.mons%7C%7C%5B%5D%29.forEach%28function%28g%29%7Bl%28g%2C%22under%22%29%7D%29%7D%29%3B%28%28r.pension%7C%7C%7B%7D%29.mons%7C%7C%5B%5D%29.forEach%28function%28p%29%7Bl%28p.mon%2C%22daycare%22%29%7D%29%3Bvar%20n%3DObject.keys%28r.dex%7C%7C%7B%7D%29.filter%28function%28k%29%7Breturn%20r.dex%5Bk%5D%26%26r.dex%5Bk%5D.shiny%7D%29.map%28Number%29%3Bvar%20t%3D%7Bformat%3A%22pc-box-1%22%2CownedOnly%3Atrue%2Cmons%3Aa%2CshinyDex%3An%2CbookmarkVersion%3A%221.0.0%22%7D%3Bvar%20i%3Dnew%20Blob%28%5BJSON.stringify%28t%29%5D%2C%7Btype%3A%22application%2Fjson%22%7D%29%2Cd%3Ddocument.createElement%28%22a%22%29%3Bd.href%3DURL.createObjectURL%28i%29%3Bd.download%3D%22pokecatch-box.json%22%3Bd.click%28%29%3BsetTimeout%28function%28%29%7BURL.revokeObjectURL%28d.href%29%7D%2C3e4%29%7D%29%28%29">导出 PokeCatch BOX</a></div><div class="importbox" id="importbox">把 BOX 导出文件拖到这里，或点击选择文件导入<input type="file" id="boxfile" accept=".json" hidden></div><div class="note" id="boxnote" style="margin:10px 0"></div><div id="mygrid" class="grid"></div><div id="boxout"></div></div>
-<div id="tool-under" style="display:none"><div class="note" style="margin:10px auto;max-width:980px;text-align:center">12 坑终局队（全异色 R5 满口味）。巨金怪需备两只：一只 Mega 派坑道、一只不 Mega 派远古。</div><div id="underout"></div></div>
-<script src="data.js?v=35"></script>
-<script src="app.js?v=35"></script></body></html>
+<div id="tool-under" style="display:none"><div class="note" style="margin:10px auto;max-width:1260px;text-align:center">12 坑终局队（全异色 R5 满口味）。巨金怪需备两只：一只 Mega 派坑道、一只不 Mega 派远古。</div><div id="underout"></div></div>
+<script src="data.js?v=36"></script>
+<script src="app.js?v=36"></script></body></html>

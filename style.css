@@ -26,7 +26,7 @@ select{font-size:16px;padding:9px;border-radius:8px;background:#232842;color:#ff
 .imgwrap{position:relative;display:inline-flex}
 .shinybadge{position:absolute;top:-4px;right:-6px;color:#ffd778;font-size:13px;text-shadow:0 0 3px #000}
 
-#underout{max-width:980px;margin:0 auto}
+#underout{max-width:1260px;margin:0 auto}
 .urow{display:flex;align-items:center;gap:28px;background:#1c2033;border:1px solid #2a2f4a;border-radius:10px;padding:10px 14px;margin:8px 0}
 .uname{font-weight:700;font-size:17px;min-width:44px}
 .ufloor{color:#ffd778;font-weight:700;min-width:64px}
