@@ -208,7 +208,7 @@ function autoSim(){
   const score=m=>{const st=simStats(m,simElite);const u=simUnit(m,simElite,1);const k=simBestMove(u,{id:simBoss,st:simStats({id:simBoss,level:zone.level,rank:0},0),level:zone.level});
    const eff=k&&k!=='struggle'?simEff(SIM.moves[k].type,bossTypes):1;
    return (st.atk+st.spa)*eff*(0.5+m.level/100)};
-  const cand=pool.sort((a,b)=>score(b)-score(a)).slice(0,48);
+  const cand=pool.sort((a,b)=>score(b)-score(a)).slice(0,36);
   // 贪心逐个加入，每步试每个候选模拟 60 场
   let team=[];
   const key=m=>m.id+'|'+m.shiny;
@@ -217,7 +217,7 @@ function autoSim(){
    for(const c of cand){
     if(team.some(t=>key(t)===key(c)))continue;
     if(team.filter(t=>t.id===c.id).length>=1&&!c.shiny&&team.some(t=>t.id===c.id&&!t.shiny))continue;
-    const p=simWinRate([...team,c],zone,simElite,60);
+    const p=simWinRate([...team,c],zone,simElite,30);
     if(p>bp){bp=p;best=c}
    }
    if(!best)break;
@@ -225,12 +225,12 @@ function autoSim(){
    if(bp>=0.995&&team.length>=3)break;
   }
   // 局部替换优化一轮
-  let cur=simWinRate(team,zone,simElite,200);
+  let cur=simWinRate(team,zone,simElite,100);
   for(let i=0;i<team.length;i++){
    for(const c of cand){
     if(team.some(t=>key(t)===key(c)))continue;
     const trial=team.map((t,j)=>j===i?c:t);
-    const p=simWinRate(trial,zone,simElite,100);
+    const p=simWinRate(trial,zone,simElite,60);
     if(p>cur+0.02){team=trial;cur=p}
    }
   }

@@ -22,8 +22,12 @@ function simMoves(m){
  return{mv:list.filter(([,k])=>simPow(k)>0&&!SIM.cfg.black.includes(k)).map(([,k])=>k),
         smv:list.filter(([,k])=>simPow(k)<=0&&SIM_ST[k]).map(([,k])=>k)};
 }
+const simPrepCache=new Map();
 function simUnit(m,eliteTier,hpMult){
- const st=simStats(m,eliteTier),{mv,smv}=simMoves(m);
+ const ck=m.id+'|'+m.level+'|'+m.rank+'|'+m.shiny+'|'+(m.sb||0)+'|'+eliteTier+'|'+JSON.stringify(m.taste||null)+'|'+(m.ban||[]).join(',');
+ let p=simPrepCache.get(ck);
+ if(!p){p={st:simStats(m,eliteTier),...simMoves(m)};simPrepCache.set(ck,p)}
+ const st=p.st,mv=p.mv,smv=p.smv;
  const max=Math.floor(st.hp*Math.min(2.5,1+1.5*m.level/100)*(hpMult||1));
  return{id:m.id,level:m.level,st,mv,smv,max,hp:max,rage:0,sr:0};
 }
@@ -41,7 +45,13 @@ function simStrikeDmg(a,d,k,e,mult){
  let sum=0;for(const P of hits){if(d.hp-sum<=0)break;const x=simRaw(a,d,k,e,simCrit(),simRoll(),P);sum+=mult!==1?Math.max(1,Math.round(x*mult)):x}
  return sum;
 }
+const simBestCache=new Map();
 function simBestMove(a,d){
+ if(!Array.isArray(d)){const ck=a.id+'|'+a.level+'|'+a.st.atk+'|'+a.st.spa+'|'+(a.status||'')+'>'+d.id+'|'+d.st.def+'|'+d.st.spd+'|'+(d.status||'');
+  let v=simBestCache.get(ck);if(v!==undefined)return v;v=simBestMove0(a,d);simBestCache.set(ck,v);return v}
+ return simBestMove0(a,d);
+}
+function simBestMove0(a,d){
  const T=SIM.dex[a.id].t,ds=Array.isArray(d)?d:[d];let best=null,bv=0;
  for(const k of a.mv){const M=SIM.moves[k],phys=M.cat==='phys',m=simAcc(k)/100*(T.includes(M.type)?1.5:1);let v=0;
   for(const x of ds)v+=((2*a.level/5+2)*simPow(k)*(phys?a.st.atk*simSmul(a,'atk'):a.st.spa*simSmul(a,'spa'))/Math.max(1,phys?x.st.def*simSmul(x,'def'):x.st.spd*simSmul(x,'spd'))/50+2)*m*simEff(M.type,SIM.dex[x.id].t);
