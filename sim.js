@@ -131,10 +131,14 @@ function simStrike(b,t,k,mult){
 // team: [{id,level,rank,shiny,taste,ban}], zone: SIM.zones 项, eliteTier: 0=普通神兽 1-5=精英
 function simBossFight(team,zone,eliteTier){
  const allies=team.map(m=>simUnit(m,eliteTier||0,1));
- const bossM={id:zone.id,level:zone.level,rank:eliteTier||0,shiny:false};
- const hpMult=(1+0.7*5)*zone.hp*(eliteTier?SIM.cfg.elite.BASE.hp:1);
+ const bossM={id:zone.id,level:eliteTier?100:zone.level,rank:eliteTier||0,shiny:false};
+ let zhp=zone.hp,zpow=zone.power;
+ if(eliteTier){const w=zone.elite?.[eliteTier]||{};const adj=(SIM.eliteAdj[zone.id]||SIM.eliteAdj[zone.chromaOf])?.[eliteTier-1]||[1,1];
+  zhp=w.hp??SIM.cfg.elite.BASE.hp*adj[0]*(SIM.cfg.elite.HP[eliteTier]??1);
+  zpow=w.power??SIM.cfg.elite.BASE.power*adj[1]*(SIM.cfg.elite.POWER[eliteTier]??1)}
+ const hpMult=(1+0.7*5)*zhp;
  const b=simUnit(bossM,0,hpMult);b.boss=true;b.dotDiv=eliteTier?(SIM.cfg.elite.HURT[eliteTier]??60):60;
- const side=zone.power*(eliteTier?SIM.cfg.elite.BASE.power:1);
+ const side=zpow;
  const spe=u=>u.st.spe*(u.status==='paralysis'?.25:1);
  let turn=0,calm=0;
  const sig=()=>allies.reduce((x,u)=>x+u.hp+(u.status?.5:0),0)+b.hp*7;

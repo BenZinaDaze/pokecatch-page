@@ -173,16 +173,19 @@ function renderShinyTrade(){
 }
 // 神兽/精英模拟 tab
 let simBoss=250,simElite=0,simTeam=[],simTry=null,simBaseTeam=null;
-function simName(id){return MONS.find(m=>m.id===id)?.name||('#'+id)}
+function simName(id){const m=MONS.find(m=>m.id===id);if(m)return m.name;
+ if(id>=70000){const base=Math.floor((id-70000)/10);return '超级'+simName(base)}
+ const base=Math.floor(id/100);return simName(base)}
+function simImg(id){return MONS.some(m=>m.id===id)?id:(id>=70000?Math.floor((id-70000)/10):Math.floor(id/100))}
 function renderSim(){
  const c=document.getElementById('sim-controls');if(!c)return;
  const btn=(on,label,fn)=>`<span class="tab${on?' on':''}" onclick="${fn}">${label}</span>`;
  const zones=[...new Map(SIM.zones.map(z=>[z.id,z])).values()];
- c.innerHTML=`<div class="note" style="margin:8px 0">选择神兽</div><div class="grid" style="max-height:180px;overflow:auto;padding:4px">${zones.map(z=>`<span class="chip" style="cursor:pointer;${simBoss===z.id?'outline:2px solid #ffd778':'opacity:.75'}" onclick="simBoss=${z.id};renderSim()"><img loading="lazy" src="assets/shiny/${MONS.some(m=>m.id===z.id)?z.id:Math.floor(z.id/100)}.png">${simName(z.id)}</span>`).join('')}</div>
+ c.innerHTML=`<div class="note" style="margin:8px 0">选择神兽</div><div class="grid" style="max-height:180px;overflow:auto;padding:4px">${zones.map(z=>`<span class="chip" style="cursor:pointer;${simBoss===z.id?'outline:2px solid #ffd778':'opacity:.75'}" onclick="simBoss=${z.id};renderSim()"><img loading="lazy" src="assets/shiny/${simImg(z.id)}.png">${simName(z.id)}</span>`).join('')}</div>
  <div class="note" style="margin:8px 0">难度</div><div class="tabs">${btn(simElite===0,'普通',`simElite=0;renderSim()`)}${[1,2,3,4,5].map(i=>btn(simElite===i,'精英 '+['I','II','III','IV','V'][i-1],`simElite=${i};renderSim()`)).join('')}</div>
  <div style="margin:14px 0"><span class="tab on" onclick="autoSim()">从 BOX 自动组最强队</span> <span class="tab" onclick="worthSim()">哪只值得练</span></div>
  <div class="note" style="margin:8px 0">试试：选一只，改练度后强制入队自动组队模拟</div>
- ${myMons.length?`<div class="grid" style="max-height:200px;overflow:auto;padding:4px">${[...myMons].sort((a,b)=>b.level-a.level).map(m=>`<span class="chip" style="cursor:pointer;${simTry&&simTry.id===m.id&&simTry.shiny===!!m.shiny?'outline:2px solid #ffd778':''}" onclick="simTry={id:${m.id},level:${m.level},rank:${m.rank||0},shiny:${!!m.shiny}};renderSim()"><img loading="lazy" src="assets/shiny/${MONS.some(x=>x.id===m.id)?m.id:Math.floor(m.id/100)}.png">${simName(m.id)} Lv.${m.level} R${m.rank||0}${m.shiny?' ✦':''}</span>`).join('')}</div>`:'<div class="note">先在上面导入 BOX</div>'}
+ ${myMons.length?`<div class="grid" style="max-height:200px;overflow:auto;padding:4px">${[...myMons].sort((a,b)=>b.level-a.level).map(m=>`<span class="chip" style="cursor:pointer;${simTry&&simTry.id===m.id&&simTry.shiny===!!m.shiny?'outline:2px solid #ffd778':''}" onclick="simTry={id:${m.id},level:${m.level},rank:${m.rank||0},shiny:${!!m.shiny}};renderSim()"><img loading="lazy" src="assets/shiny/${simImg(m.id)}.png">${simName(m.id)} Lv.${m.level} R${m.rank||0}${m.shiny?' ✦':''}</span>`).join('')}</div>`:'<div class="note">先在上面导入 BOX</div>'}
  ${simTry?`<div style="margin:10px 0" class="note">${simName(simTry.id)} 练到：
   <span class="tab${simTry.level===100?' on':''}" onclick="simTry.level=100;renderSim()">Lv.100</span>
   ${[0,1,2,3,4,5].map(r=>`<span class="tab${simTry.rank===r?' on':''}" onclick="simTry.rank=${r};renderSim()">R${r}</span>`).join('')}
@@ -200,6 +203,13 @@ function runSim(){
   out.innerHTML=`<div class="card"><h2>${simName(simBoss)}${simElite?' 精英 '+['I','II','III','IV','V'][simElite-1]:''} 胜率 ${(p*100).toFixed(1)}%（400 场）</h2></div>`},10);
 }
 
+function simFits(team,c){
+ if(team.some(t=>t.id===c.id&&t.shiny===c.shiny))return false;
+ if(SIM.dex[c.id]?.leg&&team.some(t=>SIM.dex[t.id]?.leg))return false;
+ if(SIM.dex[c.id]?.mega&&team.some(t=>SIM.dex[t.id]?.mega))return false;
+ if((SIM.cfg.apart||[]).some(([w,l])=>(c.id===w&&team.some(t=>l.includes(t.id)))||(l.includes(c.id)&&team.some(t=>t.id===w))))return false;
+ return true;
+}
 function simMonOf(m,sbMap){return{id:m.id,level:m.level,rank:m.rank||0,shiny:!!m.shiny,sb:sbMap[simRegionOf(m.id)]||0,taste:m.up?{h:m.h,up:m.up}:null,ban:m.ban||[],_src:m}}
 function autoSim(forced){
  const out=document.getElementById('sim-out');
@@ -220,8 +230,7 @@ function autoSim(forced){
   while(team.length<6){
    let best=null,bp=-1;
    for(const c of cand){
-    if(team.some(t=>key(t)===key(c)))continue;
-    if(team.filter(t=>t.id===c.id).length>=1&&!c.shiny&&team.some(t=>t.id===c.id&&!t.shiny))continue;
+    if(!simFits(team,c))continue;
     const p=simWinRate([...team,c],zone,simElite,30);
     if(p>bp){bp=p;best=c}
    }
@@ -233,7 +242,7 @@ function autoSim(forced){
   let cur=simWinRate(team,zone,simElite,100);
   for(let i=0;i<team.length;i++){
    for(const c of cand){
-    if(team.some(t=>key(t)===key(c)))continue;
+    if(!simFits(team.filter((_,j)=>j!==i),c))continue;
     const trial=team.map((t,j)=>j===i?c:t);
     const p=simWinRate(trial,zone,simElite,60);
     if(p>cur+0.02){team=trial;cur=p}
@@ -241,7 +250,7 @@ function autoSim(forced){
   }
   const final=simWinRate(team,zone,simElite,400);
   simTeam=team.map(m=>m._src).filter(Boolean);simBaseTeam=team;renderSim();
-  document.getElementById('sim-out').innerHTML=`<div class="card"><h2>${simName(simBoss)}${simElite?' 精英 '+['I','II','III','IV','V'][simElite-1]:''} 自动最强队胜率 ${(final*100).toFixed(1)}%（400 场）</h2><div class="grid">${team.map(m=>`<span class="chip"><img src="assets/shiny/${MONS.some(x=>x.id===m.id)?m.id:Math.floor(m.id/100)}.png">${simName(m.id)} Lv.${m.level} R${m.rank}${m.shiny?' ✦':''}</span>`).join('')}</div></div>`;
+  document.getElementById('sim-out').innerHTML=`<div class="card"><h2>${simName(simBoss)}${simElite?' 精英 '+['I','II','III','IV','V'][simElite-1]:''} 自动最强队胜率 ${(final*100).toFixed(1)}%（400 场）</h2><div class="grid">${team.map(m=>`<span class="chip"><img src="assets/shiny/${simImg(m.id)}.png">${simName(m.id)} Lv.${m.level} R${m.rank}${m.shiny?' ✦':''}</span>`).join('')}</div></div>`;
  },10);
 }
 
@@ -288,7 +297,7 @@ function worthSim(){
    const cand=fulls.sort((a,b)=>score(b)-score(a)).slice(0,36);
    let team=[];
    while(team.length<6){let best=null,bp=-1;
-    for(const c of cand){if(team.some(t=>t._src===c._src))continue;const p=simWinRate([...team,c],zone,simElite,30);if(p>bp){bp=p;best=c}}
+    for(const c of cand){if(team.some(t=>t._src===c._src)||!simFits(team,c))continue;const p=simWinRate([...team,c],zone,simElite,30);if(p>bp){bp=p;best=c}}
     if(!best)break;team.push(best)}
    let most=simWinRate(team,zone,simElite,200);
    const goal=most<0.8?Math.max(most*0.9,most-0.05):0.8;
@@ -304,7 +313,7 @@ function worthSim(){
     }}
    const p=simWinRate(team,zone,simElite,400);
    simBaseTeam=team;simTeam=team.map(m=>m._src);renderSim();
-   document.getElementById('sim-out').innerHTML=`<div class="card"><h2>练得最少、又能到 ${Math.round(goal*100)}% 的队伍（胜率 ${(p*100).toFixed(1)}%）</h2><div class="grid">${team.map(m=>`<span class="chip"><img src="assets/shiny/${MONS.some(x=>x.id===m.id)?m.id:Math.floor(m.id/100)}.png">${simName(m.id)} ${edLabel(m)}</span>`).join('')}</div></div>`;
+   document.getElementById('sim-out').innerHTML=`<div class="card"><h2>练得最少、又能到 ${Math.round(goal*100)}% 的队伍（胜率 ${(p*100).toFixed(1)}%）</h2><div class="grid">${team.map(m=>`<span class="chip"><img src="assets/shiny/${simImg(m.id)}.png">${simName(m.id)} ${edLabel(m)}</span>`).join('')}</div></div>`;
    return;
   }
   // >=80%: 单独练哪只提升最大
@@ -321,7 +330,7 @@ function worthSim(){
   some=[...bestByMon.values()];
   for(const [keep,n] of [[12,30],[8,200]])some=some.slice(0,keep).map(it=>({...it,p:simWinRate(it.slots,zone,simElite,n)})).sort((a,b)=>b.p-a.p);
   const list=some.filter(it=>it.p>baseP+0.03).slice(0,6);
-  out.innerHTML=`<div class="card"><h2>找最值得练的（当前 ${(baseP*100).toFixed(1)}%）</h2>${list.length?`<div class="grid">${list.map(it=>`<span class="chip"><img src="assets/shiny/${MONS.some(x=>x.id===it.m.id)?it.m.id:Math.floor(it.m.id/100)}.png">${simName(it.m.id)} ${edLabel(it.full)}，换下${simName(base[it.i].id)} <b>${(it.p*100).toFixed(1)}%</b></span>`).join('')}</div>`:'<div class="note">整个盒子里，单独练哪一只都没有明显提高</div>'}</div>`;
+  out.innerHTML=`<div class="card"><h2>找最值得练的（当前 ${(baseP*100).toFixed(1)}%）</h2>${list.length?`<div class="grid">${list.map(it=>`<span class="chip"><img src="assets/shiny/${simImg(it.m.id)}.png">${simName(it.m.id)} ${edLabel(it.full)}，换下${simName(base[it.i].id)} <b>${(it.p*100).toFixed(1)}%</b></span>`).join('')}</div>`:'<div class="note">整个盒子里，单独练哪一只都没有明显提高</div>'}</div>`;
  },10);
 }
 function trySim(){
