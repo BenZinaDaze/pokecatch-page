@@ -245,33 +245,82 @@ function autoSim(forced){
  },10);
 }
 
-function trainedMon(m,sbMap){
- const st=SIM.dex[m.id].s,main=st.atk>=st.spa?'atk':'spa';
- return{id:m.id,level:100,rank:5,shiny:!!m.shiny,sb:sbMap[simRegionOf(m.id)]||0,taste:{h:main==='atk'?'spa':'atk',up:{[main]:25}},ban:m.ban||[],_src:m};
+
+// 以下按工具箱 tryWays/tryFind/tryPlan 逻辑复刻（MIT, SeaL773）：练满=等级到顶+等阶到上限+推荐口味
+function tasteRec(id){const s=SIM.dex[id]?.s;if(!s)return null;const up=s.atk>=s.spa?'atk':'spa';return{up,dn:up==='atk'?'spa':'atk'}}
+function simWays(m,sbMap){
+ const zone=SIM.zones.find(z=>z.id===simBoss);
+ const top=simElite?100:(zone.level||100),ranks=simElite?simElite:5;
+ const eds=[{}];
+ if(m.level<top)eds.push({full:true});
+ for(let r=(m.rank||0)+1;r<=ranks;r++)eds.push({rank:r});
+ const rec=tasteRec(m.id);
+ const fed=rec&&m.h===rec.dn&&(m.up?.[rec.up]||0)>=25;
+ const list=eds.flatMap(ed=>rec&&!fed?[ed,{...ed,taste:rec}]:[ed]);
+ return list.map(ed=>({mon:m,ed,sim:simEdMon(m,ed,sbMap)}));
+}
+function simEdMon(m,ed,sbMap){
+ const zone=SIM.zones.find(z=>z.id===simBoss);
+ return{id:m.id,level:ed.full||ed.rank>(m.rank||0)?100:m.level,rank:ed.rank??(m.rank||0),shiny:!!m.shiny||!!ed.shiny,
+  sb:sbMap[simRegionOf(m.id)]||0,taste:ed.taste?{h:ed.taste.dn,up:{[ed.taste.up]:25}}:(m.up?{h:m.h,up:m.up}:null),ban:m.ban||[],_src:m,_ed:ed};
+}
+function edLabel(s){
+ const e=s._ed||{},parts=[];
+ if(e.full)parts.push('练满级');if(e.rank!=null)parts.push('升到 R'+e.rank);if(e.taste)parts.push('口味喂满');if(e.shiny)parts.push('变异色');
+ return parts.join('、')||'原样';
 }
 function worthSim(){
  const out=document.getElementById('sim-out');
  if(!myMons.length){out.innerHTML='<div class="note">先导入 BOX</div>';return}
- out.innerHTML='<div class="note">计算值得练中（先自动组队，再逐只试练满替换）…</div>';
+ if(!simBaseTeam){out.innerHTML='<div class="note">先点「从 BOX 自动组最强队」</div>';return}
+ out.innerHTML='<div class="note">正在逐只试练…</div>';
  setTimeout(()=>{
   const zone=SIM.zones.find(z=>z.id===simBoss),sbMap=simShinyBonus(myDex);
-  if(!simBaseTeam){autoSim();return}
   const base=simBaseTeam,baseP=simWinRate(base,zone,simElite,200);
-  const seen=new Set(),rows=[];
-  const pool=myMons.filter(m=>SIM.dex[m.id]&&!base.some(t=>t.id===m.id&&t.shiny===!!m.shiny));
-  for(const m of pool){
-   const k=m.id+'|'+!!m.shiny;if(seen.has(k))continue;seen.add(k);
-   const cand=trainedMon(m,sbMap);let bp=0;
-   for(let i=0;i<base.length;i++){const p=simWinRate(base.map((t,j)=>j===i?cand:t),zone,simElite,50);if(p>bp)bp=p}
-   rows.push([bp,m]);
+  if(baseP>=1){out.innerHTML='<div class="card"><h2>现在的队伍每局都赢，这一场不用再练</h2></div>';return}
+  const waysOf=new Map();
+  for(const m of myMons){if(!SIM.dex[m.id])continue;const w=simWays(m,sbMap);if(w.length>1)waysOf.set(m,w)}
+  if(baseP<0.8){
+   // tryPlan: 全部练满找最强队，再减少练级保住 80%
+   out.innerHTML='<div class="note">先找全部练满后最强的队伍…</div>';
+   const fulls=[...waysOf.values()].map(w=>w.at(-1).sim);
+   const score=m=>{const st=simStats(m,simElite);return st.atk+st.spa+st.hp/3};
+   const cand=fulls.sort((a,b)=>score(b)-score(a)).slice(0,36);
+   let team=[];
+   while(team.length<6){let best=null,bp=-1;
+    for(const c of cand){if(team.some(t=>t._src===c._src))continue;const p=simWinRate([...team,c],zone,simElite,30);if(p>bp){bp=p;best=c}}
+    if(!best)break;team.push(best)}
+   let most=simWinRate(team,zone,simElite,200);
+   const goal=most<0.8?Math.max(most*0.9,most-0.05):0.8;
+   // thrift: 逐只降练度
+   let improved=true;
+   while(improved){improved=false;
+    for(let i=0;i<team.length;i++){
+     const w=waysOf.get(team[i]._src);if(!w)continue;
+     const idx=w.findIndex(s=>JSON.stringify(s.ed)===JSON.stringify(team[i]._ed));
+     if(idx<=0)continue;
+     const trial=team.map((t,j)=>j===i?w[idx-1].sim:t);
+     if(simWinRate(trial,zone,simElite,100)>=goal){team=trial;improved=true}
+    }}
+   const p=simWinRate(team,zone,simElite,400);
+   simBaseTeam=team;simTeam=team.map(m=>m._src);renderSim();
+   document.getElementById('sim-out').innerHTML=`<div class="card"><h2>练得最少、又能到 ${Math.round(goal*100)}% 的队伍（胜率 ${(p*100).toFixed(1)}%）</h2><div class="grid">${team.map(m=>`<span class="chip"><img src="assets/shiny/${MONS.some(x=>x.id===m.id)?m.id:Math.floor(m.id/100)}.png">${simName(m.id)} ${edLabel(m)}</span>`).join('')}</div></div>`;
+   return;
   }
-  rows.sort((a,b)=>b[0]-a[0]);
-  out.innerHTML=`<div class="card"><h2>哪只值得练（练到 Lv.100 R5 口味拉满后替换入队）</h2><div class="note">当前最强队胜率 ${(baseP*100).toFixed(1)}%</div><div class="grid" style="margin-top:8px">${rows.slice(0,15).map(([p,m])=>`<span class="chip"><img src="assets/shiny/${MONS.some(x=>x.id===m.id)?m.id:Math.floor(m.id/100)}.png">${simName(m.id)} 现 Lv.${m.level} R${m.rank||0}${m.shiny?' ✦':''} <b>${(p*100).toFixed(0)}%</b></span>`).join('')}</div></div>`;
+  // >=80%: 单独练哪只提升最大
+  const tries=[];
+  for(const [m,w] of waysOf){
+   const full=w.at(-1).sim,at=base.findIndex(t=>t._src===m);
+   for(const i of at<0?base.map((_,i)=>i):[at]){
+    const slots=base.map((t,j)=>j===i?full:t);
+    tries.push({m,i,slots,full});
+   }
+  }
+  let some=tries.map(it=>({...it,p:simWinRate(it.slots,zone,simElite,4)})).sort((a,b)=>b.p-a.p);
+  const bestByMon=new Map();for(const it of some)if(!bestByMon.has(it.m))bestByMon.set(it.m,it);
+  some=[...bestByMon.values()];
+  for(const [keep,n] of [[12,30],[8,200]])some=some.slice(0,keep).map(it=>({...it,p:simWinRate(it.slots,zone,simElite,n)})).sort((a,b)=>b.p-a.p);
+  const list=some.filter(it=>it.p>baseP+0.03).slice(0,6);
+  out.innerHTML=`<div class="card"><h2>找最值得练的（当前 ${(baseP*100).toFixed(1)}%）</h2>${list.length?`<div class="grid">${list.map(it=>`<span class="chip"><img src="assets/shiny/${MONS.some(x=>x.id===it.m.id)?it.m.id:Math.floor(it.m.id/100)}.png">${simName(it.m.id)} ${edLabel(it.full)}，换下${simName(base[it.i].id)} <b>${(it.p*100).toFixed(1)}%</b></span>`).join('')}</div>`:'<div class="note">整个盒子里，单独练哪一只都没有明显提高</div>'}</div>`;
  },10);
-}
-function trySim(){
- if(!simTry)return;
- const sbMap=simShinyBonus(myDex);
- const st=SIM.dex[simTry.id].s,main=st.atk>=st.spa?'atk':'spa';
- autoSim({id:simTry.id,level:simTry.level,rank:simTry.rank,shiny:simTry.shiny,sb:sbMap[simRegionOf(simTry.id)]||0,taste:simTry.taste?{h:main==='atk'?'spa':'atk',up:{[main]:25}}:null,ban:[]});
 }
