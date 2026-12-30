@@ -172,7 +172,7 @@ function renderShinyTrade(){
  <div class="note" style="margin:10px 0">用同档异色交换，无需先登记普通色。自动进化成功时，前后两种都登记，只留下进化后的个体。挂单预留当日同档 1 次额度，普通档起始 2 次，城都、神奥、卡洛斯冠军徽章各加 1 次，额度按巴黎午夜重置。无人接单时 180 分钟到期退还宝可梦和手续费，主动撤回不退手续费。异色百变怪不能交换。</div>`;
 }
 // 神兽/精英模拟 tab
-let simBoss=250,simElite=0,simTeam=[];
+let simBoss=250,simElite=0,simTeam=[],simTry=null,simBaseTeam=null;
 function simName(id){return MONS.find(m=>m.id===id)?.name||('#'+id)}
 function renderSim(){
  const c=document.getElementById('sim-controls');if(!c)return;
@@ -180,10 +180,15 @@ function renderSim(){
  const zones=[...new Map(SIM.zones.map(z=>[z.id,z])).values()];
  c.innerHTML=`<div class="note" style="margin:8px 0">选择神兽</div><div class="grid" style="max-height:180px;overflow:auto;padding:4px">${zones.map(z=>`<span class="chip" style="cursor:pointer;${simBoss===z.id?'outline:2px solid #ffd778':'opacity:.75'}" onclick="simBoss=${z.id};renderSim()"><img loading="lazy" src="assets/shiny/${MONS.some(m=>m.id===z.id)?z.id:Math.floor(z.id/100)}.png">${simName(z.id)}</span>`).join('')}</div>
  <div class="note" style="margin:8px 0">难度</div><div class="tabs">${btn(simElite===0,'普通',`simElite=0;renderSim()`)}${[1,2,3,4,5].map(i=>btn(simElite===i,'精英 '+['I','II','III','IV','V'][i-1],`simElite=${i};renderSim()`)).join('')}</div>
- <div class="note" style="margin:8px 0">队伍（${simTeam.length}/6，点 BOX 里的宝可梦加入，点队伍里的移除）</div>
- <div class="grid">${simTeam.map((m,i)=>`<span class="chip" style="cursor:pointer;outline:2px solid ${m.shiny?'#ffd778':'#8a8fa3'}" onclick="simTeam.splice(${i},1);renderSim()"><img src="assets/shiny/${MONS.some(x=>x.id===m.id)?m.id:Math.floor(m.id/100)}.png">${simName(m.id)} Lv.${m.level} R${m.rank||0}${m.shiny?' ✦':''}</span>`).join('')||'<span class="note">还没选</span>'}</div>
- ${myMons.length?`<div class="grid" style="max-height:260px;overflow:auto;margin-top:10px;padding:4px">${[...myMons].sort((a,b)=>b.level-a.level).map((m,i)=>`<span class="chip" style="cursor:pointer" onclick="if(simTeam.length<6){simTeam.push(myMons[${myMons.indexOf(m)}]);renderSim()}"><img loading="lazy" src="assets/shiny/${MONS.some(x=>x.id===m.id)?m.id:Math.floor(m.id/100)}.png">${simName(m.id)} Lv.${m.level} R${m.rank||0}${m.shiny?' ✦':''}</span>`).join('')}</div>`:'<div class="note" style="margin:8px 0">先在上面导入 BOX</div>'}
- <div style="margin:14px 0"><span class="tab on" onclick="autoSim()">从 BOX 自动组最强队</span> <span class="tab" onclick="runSim()">模拟当前队伍 400 场</span></div>`;
+ <div style="margin:14px 0"><span class="tab on" onclick="autoSim()">从 BOX 自动组最强队</span> <span class="tab" onclick="worthSim()">哪只值得练</span></div>
+ <div class="note" style="margin:8px 0">试试：选一只，改练度后强制入队自动组队模拟</div>
+ ${myMons.length?`<div class="grid" style="max-height:200px;overflow:auto;padding:4px">${[...myMons].sort((a,b)=>b.level-a.level).map(m=>`<span class="chip" style="cursor:pointer;${simTry&&simTry.id===m.id&&simTry.shiny===!!m.shiny?'outline:2px solid #ffd778':''}" onclick="simTry={id:${m.id},level:${m.level},rank:${m.rank||0},shiny:${!!m.shiny}};renderSim()"><img loading="lazy" src="assets/shiny/${MONS.some(x=>x.id===m.id)?m.id:Math.floor(m.id/100)}.png">${simName(m.id)} Lv.${m.level} R${m.rank||0}${m.shiny?' ✦':''}</span>`).join('')}</div>`:'<div class="note">先在上面导入 BOX</div>'}
+ ${simTry?`<div style="margin:10px 0" class="note">${simName(simTry.id)} 练到：
+  <span class="tab${simTry.level===100?' on':''}" onclick="simTry.level=100;renderSim()">Lv.100</span>
+  ${[0,1,2,3,4,5].map(r=>`<span class="tab${simTry.rank===r?' on':''}" onclick="simTry.rank=${r};renderSim()">R${r}</span>`).join('')}
+  <span class="tab${simTry.shiny?' on':''}" onclick="simTry.shiny=!simTry.shiny;renderSim()">异色</span>
+  <span class="tab${simTry.taste?' on':''}" onclick="simTry.taste=!simTry.taste;renderSim()">口味拉满</span>
+  <span class="tab on" onclick="trySim()">试试</span></div>`:''}`;
 }
 function runSim(){
  const out=document.getElementById('sim-out');
@@ -196,7 +201,7 @@ function runSim(){
 }
 
 function simMonOf(m,sbMap){return{id:m.id,level:m.level,rank:m.rank||0,shiny:!!m.shiny,sb:sbMap[simRegionOf(m.id)]||0,taste:m.up?{h:m.h,up:m.up}:null,ban:m.ban||[],_src:m}}
-function autoSim(){
+function autoSim(forced){
  const out=document.getElementById('sim-out');
  if(!myMons.length){out.innerHTML='<div class="note">先导入 BOX</div>';return}
  out.innerHTML='<div class="note">自动组队中…</div>';
@@ -210,7 +215,7 @@ function autoSim(){
    return (st.atk+st.spa)*eff*(0.5+m.level/100)};
   const cand=pool.sort((a,b)=>score(b)-score(a)).slice(0,36);
   // 贪心逐个加入，每步试每个候选模拟 60 场
-  let team=[];
+  let team=forced?[forced]:[];
   const key=m=>m.id+'|'+m.shiny;
   while(team.length<6){
    let best=null,bp=-1;
@@ -235,7 +240,38 @@ function autoSim(){
    }
   }
   const final=simWinRate(team,zone,simElite,400);
-  simTeam=team.map(m=>m._src);renderSim();
+  simTeam=team.map(m=>m._src).filter(Boolean);simBaseTeam=team;renderSim();
   document.getElementById('sim-out').innerHTML=`<div class="card"><h2>${simName(simBoss)}${simElite?' 精英 '+['I','II','III','IV','V'][simElite-1]:''} 自动最强队胜率 ${(final*100).toFixed(1)}%（400 场）</h2><div class="grid">${team.map(m=>`<span class="chip"><img src="assets/shiny/${MONS.some(x=>x.id===m.id)?m.id:Math.floor(m.id/100)}.png">${simName(m.id)} Lv.${m.level} R${m.rank}${m.shiny?' ✦':''}</span>`).join('')}</div></div>`;
  },10);
+}
+
+function trainedMon(m,sbMap){
+ const st=SIM.dex[m.id].s,main=st.atk>=st.spa?'atk':'spa';
+ return{id:m.id,level:100,rank:5,shiny:!!m.shiny,sb:sbMap[simRegionOf(m.id)]||0,taste:{h:main==='atk'?'spa':'atk',up:{[main]:25}},ban:m.ban||[],_src:m};
+}
+function worthSim(){
+ const out=document.getElementById('sim-out');
+ if(!myMons.length){out.innerHTML='<div class="note">先导入 BOX</div>';return}
+ out.innerHTML='<div class="note">计算值得练中（先自动组队，再逐只试练满替换）…</div>';
+ setTimeout(()=>{
+  const zone=SIM.zones.find(z=>z.id===simBoss),sbMap=simShinyBonus(myDex);
+  if(!simBaseTeam){autoSim();return}
+  const base=simBaseTeam,baseP=simWinRate(base,zone,simElite,200);
+  const seen=new Set(),rows=[];
+  const pool=myMons.filter(m=>SIM.dex[m.id]&&!base.some(t=>t.id===m.id&&t.shiny===!!m.shiny));
+  for(const m of pool){
+   const k=m.id+'|'+!!m.shiny;if(seen.has(k))continue;seen.add(k);
+   const cand=trainedMon(m,sbMap);let bp=0;
+   for(let i=0;i<base.length;i++){const p=simWinRate(base.map((t,j)=>j===i?cand:t),zone,simElite,50);if(p>bp)bp=p}
+   rows.push([bp,m]);
+  }
+  rows.sort((a,b)=>b[0]-a[0]);
+  out.innerHTML=`<div class="card"><h2>哪只值得练（练到 Lv.100 R5 口味拉满后替换入队）</h2><div class="note">当前最强队胜率 ${(baseP*100).toFixed(1)}%</div><div class="grid" style="margin-top:8px">${rows.slice(0,15).map(([p,m])=>`<span class="chip"><img src="assets/shiny/${MONS.some(x=>x.id===m.id)?m.id:Math.floor(m.id/100)}.png">${simName(m.id)} 现 Lv.${m.level} R${m.rank||0}${m.shiny?' ✦':''} <b>${(p*100).toFixed(0)}%</b></span>`).join('')}</div></div>`;
+ },10);
+}
+function trySim(){
+ if(!simTry)return;
+ const sbMap=simShinyBonus(myDex);
+ const st=SIM.dex[simTry.id].s,main=st.atk>=st.spa?'atk':'spa';
+ autoSim({id:simTry.id,level:simTry.level,rank:simTry.rank,shiny:simTry.shiny,sb:sbMap[simRegionOf(simTry.id)]||0,taste:simTry.taste?{h:main==='atk'?'spa':'atk',up:{[main]:25}}:null,ban:[]});
 }
