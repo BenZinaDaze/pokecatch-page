@@ -116,8 +116,9 @@ function renderUnder(){
   const img=MONS.some(m=>m.id===id)?id:base(id);
   const mega=nm.startsWith('超级');
   let cands=myMons.filter(m=>m.id===id||(mega&&m.id===70000+id*10+1)).sort((a,b)=>(b.shiny-a.shiny)||(b.rank-a.rank));
-  if(id===376&&!mega)cands=cands.slice(1);
+  if(id===376&&mega)cands=cands.sort((a,b)=>((b.id>70000)-(a.id>70000))||(b.shiny-a.shiny)||(b.rank-a.rank));
+  if(id===376&&!mega){const megaPick=myMons.filter(m=>m.id===376||m.id===73761).sort((a,b)=>((b.id>70000)-(a.id>70000))||(b.shiny-a.shiny)||(b.rank-a.rank))[0];cands=cands.filter(m=>m!==megaPick)}
   const best=cands[0];
-  const st=!myMons.length?'':best?` <small style="color:${best.shiny?'#ffd778':'#9aa'}">${best.shiny?'✦异色':'普通'} R${best.rank}</small>`:' <small style="color:#e66">未有</small>';
+  const st=!myMons.length?'':best?` <small style="color:${best.shiny?'#ffd778':'#9aa'}">${best.shiny?'✦异色':'普通'} R${best.rank}${mega&&best.id<=10000?' 未Mega':''}</small>`:' <small style="color:#e66">未有</small>';
   return `<span class="chip" style="${myMons.length&&!best?'opacity:.55':''}"><span class="imgwrap"><img loading="lazy" src="assets/shiny/${img}.png"><span class="shinybadge">✦</span></span>${nm}${st}</span>`}).join('')}</span>${note?`<span class="unote">${note}</span>`:''}</div>`).join('');
 }
