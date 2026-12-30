@@ -178,12 +178,12 @@ function renderSim(){
  const c=document.getElementById('sim-controls');if(!c)return;
  const btn=(on,label,fn)=>`<span class="tab${on?' on':''}" onclick="${fn}">${label}</span>`;
  const zones=[...new Map(SIM.zones.map(z=>[z.id,z])).values()];
- c.innerHTML=`<div class="note" style="margin:8px 0">选择神兽</div><div class="grid" style="max-height:180px;overflow:auto">${zones.map(z=>`<span class="chip" style="cursor:pointer;${simBoss===z.id?'outline:2px solid #ffd778':'opacity:.75'}" onclick="simBoss=${z.id};renderSim()"><img loading="lazy" src="assets/shiny/${MONS.some(m=>m.id===z.id)?z.id:Math.floor(z.id/100)}.png">${simName(z.id)}</span>`).join('')}</div>
+ c.innerHTML=`<div class="note" style="margin:8px 0">选择神兽</div><div class="grid" style="max-height:180px;overflow:auto;padding:4px">${zones.map(z=>`<span class="chip" style="cursor:pointer;${simBoss===z.id?'outline:2px solid #ffd778':'opacity:.75'}" onclick="simBoss=${z.id};renderSim()"><img loading="lazy" src="assets/shiny/${MONS.some(m=>m.id===z.id)?z.id:Math.floor(z.id/100)}.png">${simName(z.id)}</span>`).join('')}</div>
  <div class="note" style="margin:8px 0">难度</div><div class="tabs">${btn(simElite===0,'普通',`simElite=0;renderSim()`)}${[1,2,3,4,5].map(i=>btn(simElite===i,'精英 '+['I','II','III','IV','V'][i-1],`simElite=${i};renderSim()`)).join('')}</div>
  <div class="note" style="margin:8px 0">队伍（${simTeam.length}/6，点 BOX 里的宝可梦加入，点队伍里的移除）</div>
  <div class="grid">${simTeam.map((m,i)=>`<span class="chip" style="cursor:pointer;outline:2px solid ${m.shiny?'#ffd778':'#8a8fa3'}" onclick="simTeam.splice(${i},1);renderSim()"><img src="assets/shiny/${MONS.some(x=>x.id===m.id)?m.id:Math.floor(m.id/100)}.png">${simName(m.id)} Lv.${m.level} R${m.rank||0}${m.shiny?' ✦':''}</span>`).join('')||'<span class="note">还没选</span>'}</div>
- ${myMons.length?`<div class="grid" style="max-height:260px;overflow:auto;margin-top:10px">${[...myMons].sort((a,b)=>b.level-a.level).map((m,i)=>`<span class="chip" style="cursor:pointer" onclick="if(simTeam.length<6){simTeam.push(myMons[${myMons.indexOf(m)}]);renderSim()}"><img loading="lazy" src="assets/shiny/${MONS.some(x=>x.id===m.id)?m.id:Math.floor(m.id/100)}.png">${simName(m.id)} Lv.${m.level} R${m.rank||0}${m.shiny?' ✦':''}</span>`).join('')}</div>`:'<div class="note" style="margin:8px 0">先在上面导入 BOX</div>'}
- <div style="margin:14px 0"><span class="tab on" onclick="runSim()">模拟 400 场</span></div>`;
+ ${myMons.length?`<div class="grid" style="max-height:260px;overflow:auto;margin-top:10px;padding:4px">${[...myMons].sort((a,b)=>b.level-a.level).map((m,i)=>`<span class="chip" style="cursor:pointer" onclick="if(simTeam.length<6){simTeam.push(myMons[${myMons.indexOf(m)}]);renderSim()}"><img loading="lazy" src="assets/shiny/${MONS.some(x=>x.id===m.id)?m.id:Math.floor(m.id/100)}.png">${simName(m.id)} Lv.${m.level} R${m.rank||0}${m.shiny?' ✦':''}</span>`).join('')}</div>`:'<div class="note" style="margin:8px 0">先在上面导入 BOX</div>'}
+ <div style="margin:14px 0"><span class="tab on" onclick="autoSim()">从 BOX 自动组最强队</span> <span class="tab" onclick="runSim()">模拟当前队伍 400 场</span></div>`;
 }
 function runSim(){
  const out=document.getElementById('sim-out');
@@ -193,4 +193,49 @@ function runSim(){
  out.innerHTML='<div class="note">模拟中…</div>';
  setTimeout(()=>{const p=simWinRate(team,zone,simElite,400);
   out.innerHTML=`<div class="card"><h2>${simName(simBoss)}${simElite?' 精英 '+['I','II','III','IV','V'][simElite-1]:''} 胜率 ${(p*100).toFixed(1)}%（400 场）</h2></div>`},10);
+}
+
+function simMonOf(m,sbMap){return{id:m.id,level:m.level,rank:m.rank||0,shiny:!!m.shiny,sb:sbMap[simRegionOf(m.id)]||0,taste:m.up?{h:m.h,up:m.up}:null,ban:m.ban||[],_src:m}}
+function autoSim(){
+ const out=document.getElementById('sim-out');
+ if(!myMons.length){out.innerHTML='<div class="note">先导入 BOX</div>';return}
+ out.innerHTML='<div class="note">自动组队中…</div>';
+ setTimeout(()=>{
+  const zone=SIM.zones.find(z=>z.id===simBoss),sbMap=simShinyBonus(myDex);
+  const bossTypes=SIM.dex[simBoss].t;
+  // 候选池：按等级/阶级/异色/克制粗排取前 48
+  const pool=myMons.map(m=>simMonOf(m,sbMap)).filter(m=>SIM.dex[m.id]);
+  const score=m=>{const st=simStats(m,simElite);const u=simUnit(m,simElite,1);const k=simBestMove(u,{id:simBoss,st:simStats({id:simBoss,level:zone.level,rank:0},0),level:zone.level});
+   const eff=k&&k!=='struggle'?simEff(SIM.moves[k].type,bossTypes):1;
+   return (st.atk+st.spa)*eff*(0.5+m.level/100)};
+  const cand=pool.sort((a,b)=>score(b)-score(a)).slice(0,48);
+  // 贪心逐个加入，每步试每个候选模拟 60 场
+  let team=[];
+  const key=m=>m.id+'|'+m.shiny;
+  while(team.length<6){
+   let best=null,bp=-1;
+   for(const c of cand){
+    if(team.some(t=>key(t)===key(c)))continue;
+    if(team.filter(t=>t.id===c.id).length>=1&&!c.shiny&&team.some(t=>t.id===c.id&&!t.shiny))continue;
+    const p=simWinRate([...team,c],zone,simElite,60);
+    if(p>bp){bp=p;best=c}
+   }
+   if(!best)break;
+   team.push(best);
+   if(bp>=0.995&&team.length>=3)break;
+  }
+  // 局部替换优化一轮
+  let cur=simWinRate(team,zone,simElite,200);
+  for(let i=0;i<team.length;i++){
+   for(const c of cand){
+    if(team.some(t=>key(t)===key(c)))continue;
+    const trial=team.map((t,j)=>j===i?c:t);
+    const p=simWinRate(trial,zone,simElite,100);
+    if(p>cur+0.02){team=trial;cur=p}
+   }
+  }
+  const final=simWinRate(team,zone,simElite,400);
+  simTeam=team.map(m=>m._src);renderSim();
+  document.getElementById('sim-out').innerHTML=`<div class="card"><h2>${simName(simBoss)}${simElite?' 精英 '+['I','II','III','IV','V'][simElite-1]:''} 自动最强队胜率 ${(final*100).toFixed(1)}%（400 场）</h2><div class="grid">${team.map(m=>`<span class="chip"><img src="assets/shiny/${MONS.some(x=>x.id===m.id)?m.id:Math.floor(m.id/100)}.png">${simName(m.id)} Lv.${m.level} R${m.rank}${m.shiny?' ✦':''}</span>`).join('')}</div></div>`;
+ },10);
 }
