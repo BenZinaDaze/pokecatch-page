@@ -88,7 +88,7 @@ function importBoxFile(f){
   const megaBase={74451:248,72481:445};
   const ids=[...new Set(d.mons.filter(m=>m.shiny).map(m=>megaBase[m.id]||m.id))].filter(id=>MONS.some(m=>m.id===id));
   if(!ids.length){alert('文件里没找到异色，确认是 BOX 导出文件');return}
-  myBox=ids.sort((a,b)=>a-b);boxSel=null;localStorage.setItem('mybox',JSON.stringify(myBox));myMons=d.mons.map(m=>({id:m.id,level:m.level,rank:m.rank,shiny:m.shiny}));localStorage.setItem('mymons',JSON.stringify(myMons));if(Array.isArray(d.shinyDex)){myDex=new Set(d.shinyDex);localStorage.setItem('mydex',JSON.stringify(d.shinyDex))}noteBox();renderBox();render();renderUnder();renderShinyTrade();
+  myBox=ids.sort((a,b)=>a-b);boxSel=null;localStorage.setItem('mybox',JSON.stringify(myBox));myMons=d.mons;localStorage.setItem('mymons',JSON.stringify(myMons));localStorage.setItem('myboxfull',txt);if(Array.isArray(d.shinyDex)){myDex=new Set(d.shinyDex);localStorage.setItem('mydex',JSON.stringify(d.shinyDex))}noteBox();renderBox();render();renderUnder();renderShinyTrade();
  }catch(err){alert('文件解析失败，确认是 BOX 导出的 JSON')}});
 }
 importbox.onclick=()=>boxfile.click();
