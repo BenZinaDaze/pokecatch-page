@@ -129,7 +129,7 @@ function simStrike(b,t,k,mult){
  const d=simStrikeDmg(b,t,k,e,mult);t.hp-=d;return d;
 }
 // team: [{id,level,rank,shiny,taste,ban}], zone: SIM.zones 项, eliteTier: 0=普通神兽 1-5=精英
-function simBossFight(team,zone,eliteTier){
+function simBossFight(team,zone,eliteTier,detail){
  const allies=team.map(m=>simUnit(m,eliteTier||0,1));
  const bossM={id:zone.id,level:eliteTier?100:zone.level,rank:eliteTier||0,shiny:false};
  let zhp=zone.hp,zpow=zone.power;
@@ -143,11 +143,11 @@ function simBossFight(team,zone,eliteTier){
  let turn=0,calm=0;
  const sig=()=>allies.reduce((x,u)=>x+u.hp+(u.status?.5:0),0)+b.hp*7;
  while(true){
-  const alive=allies.filter(a=>a.hp>0);if(!alive.length)return false;
+  const alive=allies.filter(a=>a.hp>0);if(!alive.length)return detail?{win:false,prog:1-Math.max(0,b.hp)/b.max}:false;
   if(b.sleepCd>0)b.sleepCd--;if(b.lockCd>0)b.lockCd--;
   if(++turn>200||++calm>8){
    const r=l=>l.reduce((x,u)=>x+Math.max(0,u.hp),0)/l.reduce((x,u)=>x+u.max,0);
-   return !eliteTier&&r(alive)>r([b]);
+   const w=!eliteTier&&r(alive)>r([b]);return detail?{win:w,prog:1-Math.max(0,b.hp)/b.max}:w;
   }
   const s0=sig();
   const q=[...alive,b].map(u=>({u,s:spe(u),r:Math.random()})).sort((x,y)=>y.s-x.s||x.r-y.r);
@@ -174,12 +174,17 @@ function simBossFight(team,zone,eliteTier){
    }
   }
   if(sig()!==s0)calm=0;
-  if(b.hp<=0)return true;
+  if(b.hp<=0)return detail?{win:true,prog:1}:true;
  }
 }
 function simWinRate(team,zone,eliteTier,n){
  let w=0;for(let i=0;i<n;i++)if(simBossFight(team,zone,eliteTier))w++;
  return w/n;
+}
+function simScore(team,zone,eliteTier,n){
+ let w=0,prog=0;
+ for(let i=0;i<n;i++){const r=simBossFight(team,zone,eliteTier,true);if(r.win)w++;prog+=r.prog}
+ return w/n+prog/n*0.5;
 }
 
 // 异色图鉴地区加成：每 10% 图鉴 +2%，上限 +20%（排除传说/幻兽/任务宠）
@@ -198,3 +203,4 @@ function simRegionOf(id){
  const n=d.num||id;
  return SIM.regions.find(r=>n>=r.dex[0]&&n<=r.dex[1])?.key||null;
 }
+

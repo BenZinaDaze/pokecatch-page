@@ -231,7 +231,7 @@ function autoSim(forced){
    let best=null,bp=-1;
    for(const c of cand){
     if(!simFits(team,c))continue;
-    const p=simWinRate([...team,c],zone,simElite,30);
+    const p=simScore([...team,c],zone,simElite,30);
     if(p>bp){bp=p;best=c}
    }
    if(!best)break;
@@ -239,13 +239,13 @@ function autoSim(forced){
    if(bp>=0.995&&team.length>=3)break;
   }
   // 局部替换优化一轮
-  let cur=simWinRate(team,zone,simElite,100);
+  let cur=simScore(team,zone,simElite,100);
   for(let i=0;i<team.length;i++){
    for(const c of cand){
     if(!simFits(team.filter((_,j)=>j!==i),c))continue;
     const trial=team.map((t,j)=>j===i?c:t);
-    const p=simWinRate(trial,zone,simElite,60);
-    if(p>cur+0.02){team=trial;cur=p}
+    const p=simScore(trial,zone,simElite,60);
+    if(p>cur+0.01){team=trial;cur=p}
    }
   }
   const final=simWinRate(team,zone,simElite,400);
@@ -297,7 +297,7 @@ function worthSim(){
    const cand=fulls.sort((a,b)=>score(b)-score(a)).slice(0,36);
    let team=[];
    while(team.length<6){let best=null,bp=-1;
-    for(const c of cand){if(team.some(t=>t._src===c._src)||!simFits(team,c))continue;const p=simWinRate([...team,c],zone,simElite,30);if(p>bp){bp=p;best=c}}
+    for(const c of cand){if(team.some(t=>t._src===c._src)||!simFits(team,c))continue;const p=simScore([...team,c],zone,simElite,30);if(p>bp){bp=p;best=c}}
     if(!best)break;team.push(best)}
    let most=simWinRate(team,zone,simElite,200);
    const goal=most<0.8?Math.max(most*0.9,most-0.05):0.8;
