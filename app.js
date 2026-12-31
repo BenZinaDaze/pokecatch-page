@@ -131,6 +131,8 @@ const ST_COLOR={common:'#9aa3b2',uncommon:'#5aa2ff',rare:'#b678ff'};
 let stRegion='kanto',stTier='common',stSource=localStorage.getItem('pc-shiny-trade-source')||'box';
 let stManual=new Set(JSON.parse(localStorage.getItem('pc-shiny-trade-dex')||'[]'));
 const stById=new Map(TRADE.map(e=>[e.id,e]));
+const stPrevo=new Map();for(const e of TRADE)for(const o of e.evo){const c=o.id>10000?Math.floor(o.id/100):o.id;if(o.id===c&&!stPrevo.has(c))stPrevo.set(c,e.id)}
+function stPrevChain(id){const out=[];let cur=id;while(stPrevo.has(cur)){cur=stPrevo.get(cur);out.unshift(cur)}return out}
 const stBase=id=>id>10000?Math.floor(id/100):id;
 function stPaths(e,steps,extra,level){
  const link=steps.length===1&&e.evo.some(o=>o.item==='link-cable');
@@ -167,6 +169,6 @@ function renderShinyTrade(){
   if(best)rows.push({e,...best});
  }
  rows.sort((a,b)=>b.gain-a.gain||a.extra-b.extra||a.steps.length-b.steps.length||a.level-b.level||a.e.id-b.e.id);
- document.getElementById('st-out').innerHTML=`<div class="card"><h2>换入方案（${rows.length} 只）</h2><div class="grid">${rows.map(r=>`<span class="chip" style="${r.gain>=2?'outline:2px solid #ffd778':''}"><img loading="lazy" src="assets/shiny/${MONS.some(m=>m.id===r.e.id)?r.e.id:stBase(r.e.id)}.png"><span style="color:${ST_COLOR[r.e.rarity]}">#${r.e.id} ${r.e.name}</span> <b>+${r.gain}</b>${r.steps.slice(1).map(s=>` → <span style="color:${ST_COLOR[stById.get(s.id).rarity]}">${stById.get(s.id).name}</span>（${s.via}）`).join('')}</span>`).join('')||'<span class="note">无</span>'}</div></div>
+ document.getElementById('st-out').innerHTML=`<div class="card"><h2>换入方案（${rows.length} 只）</h2><div class="grid">${rows.map(r=>`<span class="chip" style="${r.gain>=2?'outline:2px solid #ffd778':''}"><img loading="lazy" src="assets/shiny/${MONS.some(m=>m.id===r.e.id)?r.e.id:stBase(r.e.id)}.png"><span style="color:${ST_COLOR[r.e.rarity]}">#${r.e.id} ${r.e.name}</span> <b>+${r.gain}</b>${r.steps.slice(1).map(s=>` → <span style="color:${ST_COLOR[stById.get(s.id).rarity]}">${stById.get(s.id).name}</span>（${s.via}）`).join('')}${(()=>{const miss=stPrevChain(r.e.id).filter(id=>stById.get(id)?.region===stRegion&&!dex.has(id));return miss.length?` <span style="opacity:.75">前置未登记：${miss.map(id=>`<span style="color:${ST_COLOR[stById.get(id).rarity]}">${stById.get(id).name}</span>`).join('、')}（换${{common:'普通',uncommon:'罕见',rare:'稀有'}[stById.get(miss[0]).rarity]}档进化可连带）</span>`:''})()}</span>`).join('')||'<span class="note">无</span>'}</div></div>
  <div class="note" style="margin:10px 0">用同档异色交换，无需先登记普通色。自动进化成功时，前后两种都登记，只留下进化后的个体。挂单预留当日同档 1 次额度，普通档起始 2 次，城都、神奥、卡洛斯冠军徽章各加 1 次，额度按巴黎午夜重置。无人接单时 180 分钟到期退还宝可梦和手续费，主动撤回不退手续费。异色百变怪不能交换。</div>`;
 }
