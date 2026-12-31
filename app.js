@@ -127,6 +127,7 @@ function renderUnder(){
 // 交换异色（按 Edison 攻略站 shiny-trade 逻辑复刻）
 const ST_REGIONS=[['kanto','关都'],['johto','城都'],['hoenn','丰缘'],['sinnoh','神奥'],['unova','合众'],['kalos','卡洛斯']];
 const ST_TIERS=[['common','普通'],['uncommon','罕见'],['rare','稀有']];
+const ST_COLOR={common:'#9aa3b2',uncommon:'#5aa2ff',rare:'#b678ff'};
 let stRegion='kanto',stTier='common',stSource=localStorage.getItem('pc-shiny-trade-source')||'box';
 let stManual=new Set(JSON.parse(localStorage.getItem('pc-shiny-trade-dex')||'[]'));
 const stById=new Map(TRADE.map(e=>[e.id,e]));
@@ -150,7 +151,7 @@ function renderShinyTrade(){
  reg.innerHTML=`<div class="tabs">${ST_TIERS.map(([k,n])=>btn(stTier===k,n,`stTier='${k}';renderShinyTrade()`)).join('')}</div>
  <div class="note" style="margin:8px 0">目标地区</div><div class="tabs">${ST_REGIONS.map(([k,n])=>btn(stRegion===k,n,`stRegion='${k}';renderShinyTrade()`)).join('')}</div>
  <div class="note" style="margin:8px 0">异色图鉴来源</div><div class="tabs">${btn(stSource==='manual','手动勾选',`stSource='manual';localStorage.setItem('pc-shiny-trade-source','manual');renderShinyTrade()`)}${btn(stSource==='box','我的 Box',`stSource='box';localStorage.setItem('pc-shiny-trade-source','box');renderShinyTrade()`)}</div>
- ${stSource==='manual'?`<div class="note" style="margin:8px 0">勾选已登记的异色（${stManual.size} 种）</div><div class="grid" style="max-height:220px;overflow:auto">${TRADE.filter(e=>e.id<=721&&e.region===stRegion&&ST_TIERS.some(([k])=>k===e.rarity)&&!e.trade).map(e=>`<span class="chip" style="cursor:pointer;${stManual.has(e.id)?'outline:2px solid #ffd778':'opacity:.6'}" onclick="stManual.has(${e.id})?stManual.delete(${e.id}):stManual.add(${e.id});localStorage.setItem('pc-shiny-trade-dex',JSON.stringify([...stManual]));renderShinyTrade()"><img loading="lazy" src="assets/shiny/${MONS.some(m=>m.id===e.id)?e.id:stBase(e.id)}.png">#${e.id} ${e.name}</span>`).join('')}</div>`:''}`;
+ ${stSource==='manual'?`<div class="note" style="margin:8px 0">勾选已登记的异色（${stManual.size} 种）</div><div class="grid" style="max-height:220px;overflow:auto">${TRADE.filter(e=>e.id<=721&&e.region===stRegion&&ST_TIERS.some(([k])=>k===e.rarity)&&!e.trade).map(e=>`<span class="chip" style="cursor:pointer;${stManual.has(e.id)?'outline:2px solid #ffd778':'opacity:.6'}" onclick="stManual.has(${e.id})?stManual.delete(${e.id}):stManual.add(${e.id});localStorage.setItem('pc-shiny-trade-dex',JSON.stringify([...stManual]));renderShinyTrade()"><img loading="lazy" src="assets/shiny/${MONS.some(m=>m.id===e.id)?e.id:stBase(e.id)}.png"><span style="color:${ST_COLOR[e.rarity]}">#${e.id} ${e.name}</span></span>`).join('')}</div>`:''}`;
  const dex=stSource==='box'?myDex:stManual;
  if(stSource==='box'&&!myDex.size){document.getElementById('st-out').innerHTML='<div class="note" style="margin:12px 0">尚未导入 Box。导入后即可按异色图鉴推荐。</div>';return}
  const rows=[];
@@ -166,6 +167,6 @@ function renderShinyTrade(){
   if(best)rows.push({e,...best});
  }
  rows.sort((a,b)=>b.gain-a.gain||a.extra-b.extra||a.steps.length-b.steps.length||a.level-b.level||a.e.id-b.e.id);
- document.getElementById('st-out').innerHTML=`<div class="card"><h2>换入方案（${rows.length} 只）</h2><div class="grid">${rows.map(r=>`<span class="chip" style="${r.gain>=2?'outline:2px solid #ffd778':''}"><img loading="lazy" src="assets/shiny/${MONS.some(m=>m.id===r.e.id)?r.e.id:stBase(r.e.id)}.png">#${r.e.id} ${r.e.name} <b>+${r.gain}</b>${r.steps.slice(1).map(s=>` → ${stById.get(s.id).name}（${s.via}）`).join('')}</span>`).join('')||'<span class="note">无</span>'}</div></div>
+ document.getElementById('st-out').innerHTML=`<div class="card"><h2>换入方案（${rows.length} 只）</h2><div class="grid">${rows.map(r=>`<span class="chip" style="${r.gain>=2?'outline:2px solid #ffd778':''}"><img loading="lazy" src="assets/shiny/${MONS.some(m=>m.id===r.e.id)?r.e.id:stBase(r.e.id)}.png"><span style="color:${ST_COLOR[r.e.rarity]}">#${r.e.id} ${r.e.name}</span> <b>+${r.gain}</b>${r.steps.slice(1).map(s=>` → ${stById.get(s.id).name}（${s.via}）`).join('')}</span>`).join('')||'<span class="note">无</span>'}</div></div>
  <div class="note" style="margin:10px 0">用同档异色交换，无需先登记普通色。自动进化成功时，前后两种都登记，只留下进化后的个体。挂单预留当日同档 1 次额度，普通档起始 2 次，城都、神奥、卡洛斯冠军徽章各加 1 次，额度按巴黎午夜重置。无人接单时 180 分钟到期退还宝可梦和手续费，主动撤回不退手续费。异色百变怪不能交换。</div>`;
 }
